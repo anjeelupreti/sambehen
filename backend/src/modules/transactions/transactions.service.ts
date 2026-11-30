@@ -51,6 +51,16 @@ export class TransactionCreatedEvent {
 
 export const TRANSACTION_CREATED = 'transaction.created';
 
+/** An entry was deleted or moved to another day; derived standings need a recheck. */
+export const TRANSACTION_CHANGED = 'transaction.changed';
+export class TransactionChangedEvent {
+  constructor(
+    readonly customerId: string,
+    /** Every day the change touched: the old day and, for a move, the new one. */
+    readonly dates: Date[],
+  ) {}
+}
+
 /** How far ahead an entry may be dated, allowing for clock skew and timezones. */
 const FUTURE_TOLERANCE_MS = 24 * 60 * 60 * 1000;
 
@@ -358,7 +368,8 @@ export class TransactionsService {
         created.customerId,
         created.type,
         created.amount,
-        created.occurredAt,
+        // A correction counts on the day of the entry it corrects.
+        parent.occurredAt,
         true,
       ),
     );
@@ -390,6 +401,16 @@ export class TransactionsService {
     if (dto.gameId) await this.requireActiveGame(dto.gameId);
 
     const updated = await this.transactionRepository.update(id, dto);
+
+    if (dto.occurredAt && new Date(dto.occurredAt).getTime() !== existing.occurredAt.getTime()) {
+      this.events.emit(
+        TRANSACTION_CHANGED,
+        new TransactionChangedEvent(existing.customerId, [
+          existing.occurredAt,
+          new Date(dto.occurredAt),
+        ]),
+      );
+    }
 
     await this.audit(
       actor,
@@ -441,6 +462,11 @@ export class TransactionsService {
         .set({ balance: sql`${customers.balance} ${delta}` })
         .where(eq(customers.id, existing.customerId));
     });
+
+    this.events.emit(
+      TRANSACTION_CHANGED,
+      new TransactionChangedEvent(existing.customerId, [existing.occurredAt]),
+    );
 
     await this.audit(actor, 'transaction.delete', id, {
       customerId: existing.customerId,

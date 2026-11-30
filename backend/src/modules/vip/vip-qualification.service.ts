@@ -2,13 +2,14 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { VIP_TIER_REACHED, VipTierReachedEvent } from '@common/events/domain-events';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { OnEvent } from '@nestjs/event-emitter';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, or, sql } from 'drizzle-orm';
 import { VipMetric } from '@common/constants/app.constants';
 import { DRIZZLE_PROVIDER, DrizzleDB } from '@database/database.provider';
 import { vipCriteria, VipCriteria } from '@database/schema/vip-criteria.schema';
-import { transactions } from '@database/schema/transactions.schema';
 import {
+  TRANSACTION_CHANGED,
   TRANSACTION_CREATED,
+  TransactionChangedEvent,
   TransactionCreatedEvent,
 } from '@modules/transactions/transactions.service';
 
@@ -31,32 +32,54 @@ export class VipQualificationService {
   ) {}
 
   /**
-   * The SQL expression for a criteria's metric.
+   * The SQL expression for a criteria's metric, over `t` (the ledger) with
+   * `p` (a correction's parent) joined in.
    *
-   * total_debit counts money in and deliberately ignores credits, so a
-   * withdrawal does not reduce the standing a customer has already earned.
-   * net subtracts credits, including corrections, because a corrected
-   * entry never really happened.
+   * A correction is a credit that undoes part of an earlier entry, so it is
+   * netted against the side it corrects rather than counted as money out:
+   *   money in  = debits, less corrections of debits
+   *   money out = credits, less corrections of credits
+   * Without that, a mis-keyed deposit that was corrected still made someone
+   * a VIP, and correcting a payout counted as a second payout.
+   *
+   * total_debit is money in (withdrawals never cost standing already
+   * earned); net is money in minus money out; transaction_count counts
+   * entries, not the corrections made to them.
    */
   private metricExpression(metric: VipMetric): ReturnType<typeof sql> {
+    const moneyIn = sql.raw(`(
+      COALESCE(SUM(t.amount) FILTER (WHERE t.type = 'debit' AND t.parent_transaction_id IS NULL), 0)
+      - COALESCE(SUM(t.amount) FILTER (WHERE p.type = 'debit'), 0)
+    )`);
+    const moneyOut = sql.raw(`(
+      COALESCE(SUM(t.amount) FILTER (WHERE t.type = 'credit' AND t.parent_transaction_id IS NULL), 0)
+      - COALESCE(SUM(t.amount) FILTER (WHERE p.type = 'credit'), 0)
+    )`);
     switch (metric) {
       case VipMetric.TOTAL_DEBIT:
-        return sql`COALESCE(SUM(${transactions.amount}) FILTER (
-          WHERE ${transactions.type} = 'debit'
-        ), 0)`;
-
+        return moneyIn;
       case VipMetric.NET:
-        return sql`(
-          COALESCE(SUM(${transactions.amount}) FILTER (WHERE ${transactions.type} = 'debit'), 0)
-          - COALESCE(SUM(${transactions.amount}) FILTER (WHERE ${transactions.type} = 'credit'), 0)
-        )`;
-
+        return sql`(${moneyIn} - ${moneyOut})`;
       case VipMetric.TRANSACTION_COUNT:
-        return sql`COUNT(*)`;
-
+        return sql.raw(`COUNT(*) FILTER (WHERE t.parent_transaction_id IS NULL)`);
       default:
         return sql`0`;
     }
+  }
+
+  /**
+   * The ledger inside a criteria's window. A correction belongs to the day
+   * of the entry it corrects, so fixing last month's entry changes last
+   * month's standing, not this month's.
+   */
+  private ledgerInWindow(criteria: VipCriteria): ReturnType<typeof sql> {
+    return sql`
+      transactions t
+      LEFT JOIN transactions p ON p.id = t.parent_transaction_id
+      WHERE t.deleted_at IS NULL
+        AND COALESCE(p.occurred_at, t.occurred_at)::date >= ${criteria.periodStart}::date
+        AND COALESCE(p.occurred_at, t.occurred_at)::date <= ${criteria.periodEnd}::date
+    `;
   }
 
   /**
@@ -74,25 +97,15 @@ export class VipQualificationService {
     // Watermark taken before the upsert. Every row the upsert touches gets
     // computed_at = NOW(), which is strictly later, so the cleanup below
     // can identify stale rows without depending on how long the recompute
-    // took — a fixed interval would delete freshly written rows on a slow
-    // run.
+    // took.
     const startedAt = new Date();
 
     const inserted = await this.db.execute(sql`
       INSERT INTO vip_qualifications (criteria_id, customer_id, achieved_amount, threshold_amount, qualified_at, computed_at)
-      SELECT
-        ${criteria.id}::uuid,
-        ${transactions.customerId},
-        ${metric},
-        ${criteria.thresholdAmount},
-        NOW(),
-        NOW()
-      FROM ${transactions}
-      WHERE ${transactions.deletedAt} IS NULL
-        AND ${transactions.occurredAt}::date >= ${criteria.periodStart}::date
-        AND ${transactions.occurredAt}::date <= ${criteria.periodEnd}::date
-      GROUP BY ${transactions.customerId}
-      HAVING ${metric} >= ${criteria.thresholdAmount}
+      SELECT ${criteria.id}::uuid, t.customer_id, ${metric}, ${criteria.thresholdAmount}, NOW(), NOW()
+      FROM ${this.ledgerInWindow(criteria)}
+      GROUP BY t.customer_id
+      HAVING (${metric})::numeric >= ${criteria.thresholdAmount}::numeric
       ON CONFLICT (criteria_id, customer_id) DO UPDATE SET
         achieved_amount = EXCLUDED.achieved_amount,
         threshold_amount = EXCLUDED.threshold_amount,
@@ -100,10 +113,6 @@ export class VipQualificationService {
       RETURNING customer_id
     `);
 
-    // Anything still recorded but no longer meeting the bar. Comparing
-    // against the watermark avoids a second aggregate: rows the upsert
-    // just touched carry a later timestamp, so whatever it did not touch
-    // no longer qualifies.
     const removed = await this.db.execute(sql`
       DELETE FROM vip_qualifications
       WHERE criteria_id = ${criteria.id}::uuid
@@ -122,16 +131,33 @@ export class VipQualificationService {
     return result;
   }
 
+  /** The highest tier the customer holds in a window that is open today. */
+  private async currentTier(customerId: string): Promise<number> {
+    const result = await this.db.execute(sql`
+      SELECT COALESCE(MAX(c.tier), 0) AS tier
+      FROM vip_qualifications q
+      JOIN vip_criteria c ON c.id = q.criteria_id
+      WHERE q.customer_id = ${customerId}::uuid
+        AND c.deleted_at IS NULL AND c.is_active
+        AND CURRENT_DATE BETWEEN c.period_start AND c.period_end
+    `);
+    const rows = (result as unknown as { rows: { tier: number }[] }).rows;
+    return Number(rows[0]?.tier ?? 0);
+  }
+
   /**
    * Re-evaluates one customer against every criteria whose window covers
-   * the given date.
+   * one of the given dates, both ways: they gain the criteria if they now
+   * reach it, and lose it if a correction or deletion took them below.
    *
-   * Cheaper than a full recompute and enough for the common case: a new
-   * transaction can only change that customer's standing, and only for
-   * windows containing the date it occurred on.
+   * Announces a promotion once, for the highest tier, and only when the
+   * customer's current tier actually went up: crossing Silver and Gold
+   * with one deposit is "You reached Gold", not two notifications, and
+   * qualifying for a lower tier in a new window is not news.
    */
-  async evaluateCustomer(customerId: string, occurredAt: Date): Promise<number> {
-    const occurredDate = occurredAt.toISOString().slice(0, 10);
+  async evaluateCustomer(customerId: string, dates: Date[]): Promise<number> {
+    const days = [...new Set(dates.map((date) => date.toISOString().slice(0, 10)))];
+    if (days.length === 0) return 0;
 
     const relevant = await this.db
       .select()
@@ -139,53 +165,56 @@ export class VipQualificationService {
       .where(
         and(
           eq(vipCriteria.isActive, true),
-          sql`${vipCriteria.periodStart} <= ${occurredDate}::date`,
-          sql`${vipCriteria.periodEnd} >= ${occurredDate}::date`,
           sql`${vipCriteria.deletedAt} IS NULL`,
+          or(
+            ...days.map(
+              (day) =>
+                sql`${day}::date BETWEEN ${vipCriteria.periodStart} AND ${vipCriteria.periodEnd}`,
+            ),
+          ),
         ),
       );
+    if (relevant.length === 0) return 0;
 
-    let touched = 0;
+    const tierBefore = await this.currentTier(customerId);
+
     for (const criteria of relevant) {
       const metric = this.metricExpression(criteria.metric);
-
       const result = await this.db.execute(sql`
         INSERT INTO vip_qualifications (criteria_id, customer_id, achieved_amount, threshold_amount, qualified_at, computed_at)
-        SELECT
-          ${criteria.id}::uuid,
-          ${customerId}::uuid,
-          ${metric},
-          ${criteria.thresholdAmount},
-          NOW(),
-          NOW()
-        FROM ${transactions}
-        WHERE ${transactions.customerId} = ${customerId}::uuid
-          AND ${transactions.deletedAt} IS NULL
-          AND ${transactions.occurredAt}::date >= ${criteria.periodStart}::date
-          AND ${transactions.occurredAt}::date <= ${criteria.periodEnd}::date
-        HAVING ${metric} >= ${criteria.thresholdAmount}
+        SELECT ${criteria.id}::uuid, ${customerId}::uuid, ${metric}, ${criteria.thresholdAmount}, NOW(), NOW()
+        FROM ${this.ledgerInWindow(criteria)}
+          AND t.customer_id = ${customerId}::uuid
+        HAVING (${metric})::numeric >= ${criteria.thresholdAmount}::numeric
         ON CONFLICT (criteria_id, customer_id) DO UPDATE SET
           achieved_amount = EXCLUDED.achieved_amount,
           threshold_amount = EXCLUDED.threshold_amount,
           computed_at = NOW()
-        RETURNING (xmax = 0) AS inserted
+        RETURNING customer_id
       `);
-      // A new row means this transaction just earned the tier.
-      const rows = (result as unknown as { rows: { inserted: boolean }[] }).rows;
-      if (rows[0]?.inserted) {
-        this.events.emit(
-          VIP_TIER_REACHED,
-          new VipTierReachedEvent(customerId, criteria.tier, criteria.name),
-        );
+      if ((result.rowCount ?? 0) === 0) {
+        await this.db.execute(sql`
+          DELETE FROM vip_qualifications
+          WHERE criteria_id = ${criteria.id}::uuid AND customer_id = ${customerId}::uuid
+        `);
       }
-      touched += 1;
     }
 
-    return touched;
+    const tierAfter = await this.currentTier(customerId);
+    if (tierAfter > tierBefore) {
+      const top = relevant
+        .filter((criteria) => criteria.tier === tierAfter)
+        .sort((a, b) => b.periodStart.localeCompare(a.periodStart))[0];
+      if (top) {
+        this.events.emit(VIP_TIER_REACHED, new VipTierReachedEvent(customerId, top.tier, top.name));
+      }
+    }
+
+    return relevant.length;
   }
 
   /**
-   * Reacts to new transactions.
+   * Reacts to new transactions and corrections.
    *
    * Deliberately swallows its errors: VIP standing is derived data, and
    * failing to update it must never fail the transaction entry that staff
@@ -193,11 +222,21 @@ export class VipQualificationService {
    */
   @OnEvent(TRANSACTION_CREATED, { async: true })
   async handleTransactionCreated(event: TransactionCreatedEvent): Promise<void> {
+    await this.safely(event.customerId, [event.occurredAt]);
+  }
+
+  /** An entry was deleted or moved to another day. */
+  @OnEvent(TRANSACTION_CHANGED, { async: true })
+  async handleTransactionChanged(event: TransactionChangedEvent): Promise<void> {
+    await this.safely(event.customerId, event.dates);
+  }
+
+  private async safely(customerId: string, dates: Date[]): Promise<void> {
     try {
-      await this.evaluateCustomer(event.customerId, event.occurredAt);
+      await this.evaluateCustomer(customerId, dates);
     } catch (error) {
       this.logger.error(
-        `Failed to re-evaluate VIP status for customer ${event.customerId}`,
+        `Failed to re-evaluate VIP status for customer ${customerId}`,
         error instanceof Error ? error.stack : String(error),
       );
     }
@@ -214,17 +253,12 @@ export class VipQualificationService {
   ): Promise<{ achieved: string; threshold: string; percent: number; qualified: boolean }> {
     const metric = this.metricExpression(criteria.metric);
 
-    const rows = await this.db
-      .select({ achieved: sql<string>`${metric}::text` })
-      .from(transactions)
-      .where(
-        and(
-          eq(transactions.customerId, customerId),
-          sql`${transactions.deletedAt} IS NULL`,
-          sql`${transactions.occurredAt}::date >= ${criteria.periodStart}::date`,
-          sql`${transactions.occurredAt}::date <= ${criteria.periodEnd}::date`,
-        ),
-      );
+    const result = await this.db.execute(sql`
+      SELECT (${metric})::text AS achieved
+      FROM ${this.ledgerInWindow(criteria)}
+        AND t.customer_id = ${customerId}::uuid
+    `);
+    const rows = (result as unknown as { rows: { achieved: string }[] }).rows;
 
     const achieved = rows[0]?.achieved ?? '0';
     const achievedNumber = Number(achieved);
