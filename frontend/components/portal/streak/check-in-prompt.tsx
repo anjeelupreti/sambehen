@@ -57,13 +57,13 @@ export function CheckInPrompt() {
           art={flame}
           lit={Boolean(done)}
           className={
-            done ? 'animate-in zoom-in-50 mx-auto size-28 duration-500' : 'mx-auto size-28'
+            done ? 'animate-in zoom-in-50 mx-auto size-20 duration-500' : 'mx-auto size-20'
           }
         />
 
         {done ? (
           <>
-            <DialogTitle className="font-slab mt-3 text-3xl">{done.length}-day streak!</DialogTitle>
+            <DialogTitle className="font-slab mt-3 text-xl">{done.length}-day streak!</DialogTitle>
             <DialogDescription className="mt-2 text-sm">
               {done.rewarded
                 ? `${winAmount(done.rewarded)} bonus added to your account.`
@@ -84,7 +84,7 @@ export function CheckInPrompt() {
           </>
         ) : (
           <>
-            <DialogTitle className="font-slab mt-3 text-2xl">
+            <DialogTitle className="font-slab mt-3 text-xl">
               {status.streakLength > 0
                 ? `Keep your ${status.streakLength}-day streak`
                 : 'Start a streak'}

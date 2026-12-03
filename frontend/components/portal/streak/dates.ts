@@ -45,14 +45,16 @@ export function monthLabel(month: string): string {
  * every day from now. Today counts as the next day of the streak until
  * they've checked in.
  */
-export function upcomingRewards(status: CheckInStatus): Map<string, string> {
+export function upcomingRewards(
+  status: CheckInStatus,
+): Map<string, { days: number; amount: string }> {
   const daysDone = status.checkedInToday ? status.streakLength - 1 : status.streakLength;
   const start = addDays(status.today, -daysDone);
-  const ahead = new Map<string, string>();
+  const ahead = new Map<string, { days: number; amount: string }>();
   for (const milestone of status.milestones) {
     if (milestone.reached || Number(milestone.amount) <= 0) continue;
     const day = addDays(start, milestone.days - 1);
-    if (day >= status.today) ahead.set(day, milestone.amount);
+    if (day >= status.today) ahead.set(day, { days: milestone.days, amount: milestone.amount });
   }
   return ahead;
 }
@@ -62,4 +64,14 @@ export function nextReward(status: CheckInStatus): { days: number; amount: strin
   const next = status.milestones.find((m) => !m.reached && Number(m.amount) > 0);
   if (!next) return null;
   return { days: next.days - status.streakLength, amount: next.amount };
+}
+
+/** "Fri, Dec 4". */
+export function shortDate(day: string): string {
+  return new Intl.DateTimeFormat('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(toTime(day)));
 }
