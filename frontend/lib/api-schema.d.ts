@@ -2210,6 +2210,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/me/check-in/calendar': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The days you checked in during one month */
+    get: operations['PlayerCheckInController_calendar'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/team/check-in-settings': {
     parameters: {
       query?: never;
@@ -2219,7 +2236,7 @@ export interface paths {
     };
     /** Daily check-in settings */
     get: operations['CheckInSettingsController_get'];
-    /** Turn daily check-in on or off and set the day-7 bonus (master only) */
+    /** Turn daily check-in on or off and set streak rewards (master only) */
     put: operations['CheckInSettingsController_save'];
     post?: never;
     delete?: never;
@@ -4327,32 +4344,64 @@ export interface components {
     WinVisibilityDto: {
       show: boolean;
     };
+    PlayerMilestoneDto: {
+      /**
+       * @description Days in a row that earn this reward.
+       * @example 7
+       */
+      days: number;
+      /**
+       * @description Bonus paid on reaching it.
+       * @example 5.00
+       */
+      amount: string;
+      /** @description Already reached in the current streak. */
+      reached: boolean;
+    };
     CheckInStatusDto: {
       /** @description Off when the master has switched daily check-in off. */
       enabled: boolean;
+      /**
+       * Format: date
+       * @description Today, in the business's timezone.
+       */
+      today: string;
       checkedInToday: boolean;
       /**
-       * @description Days done in the current 7-day cycle, 0-7.
-       * @example 3
-       */
-      streakDay: number;
-      /**
-       * @description Consecutive days checked in, past cycles included.
-       * @example 10
+       * @description Days in a row so far. Counts yesterday’s streak until the day is over, so it is still worth checking in.
+       * @example 12
        */
       streakLength: number;
-      /** @description Bonus for completing day 7; null when it is badge only. */
-      rewardAmount: string | null;
+      /** @example 30 */
+      longestStreak: number;
+      /** @description Rewards by streak length, shortest first. */
+      milestones: components['schemas']['PlayerMilestoneDto'][];
       /** @description The bonus this check-in just paid, on the check-in response only. */
       rewarded: string | null;
     };
-    CheckInSettingsDto: {
-      enabled: boolean;
+    CheckInCalendarDto: {
+      /** @example 2026-12 */
+      month: string;
+      /** @description Days checked in that month (YYYY-MM-DD). */
+      days: string[];
+      /** @description Days a streak reward was paid that month. */
+      rewardDays: string[];
+    };
+    StreakMilestoneDto: {
       /**
-       * @description Bonus on day 7. 0 for none.
+       * @description Days in a row that earn this reward.
+       * @example 7
+       */
+      days: number;
+      /**
+       * @description Bonus paid on reaching it.
        * @example 5.00
        */
-      rewardAmount: string;
+      amount: string;
+    };
+    CheckInSettingsDto: {
+      enabled: boolean;
+      milestones: components['schemas']['StreakMilestoneDto'][];
     };
   };
   responses: never;
@@ -12141,6 +12190,48 @@ export interface operations {
       };
       /** @description Resource does not exist, or lies outside the actor's scope. Cross-scope access returns 404 rather than 403 so the API never confirms that another chain's record exists. */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+    };
+  };
+  PlayerCheckInController_calendar: {
+    parameters: {
+      query: {
+        month: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Request completed successfully */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'] & {
+            data?: components['schemas']['CheckInCalendarDto'];
+          };
+        };
+      };
+      /** @description Missing, expired or invalid access token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+      /** @description Validation failed, or a business rule rejected semantically valid input */
+      422: {
         headers: {
           [name: string]: unknown;
         };

@@ -5,6 +5,11 @@ import { LogOutIcon } from 'lucide-react';
 import { LiveUnreadProvider } from '@/components/customer/live-unread';
 import { PortalBottomNav, PortalTopNav } from '@/components/customer/portal-nav';
 import { NightMode } from '@/components/portal/night/night-mode';
+import { CheckInPrompt } from '@/components/portal/streak/check-in-prompt';
+import { StreakButton } from '@/components/portal/streak/streak-button';
+import { StreakCalendar } from '@/components/portal/streak/streak-calendar';
+import { StreakProvider } from '@/components/portal/streak/streak-provider';
+import type { CheckInStatus } from './check-in-actions';
 import { WinPop } from '@/components/portal/win-pop';
 import { publicAsset } from '@/lib/public-asset';
 import { slab } from '@/lib/fonts';
@@ -33,59 +38,78 @@ export default async function CustomerLayout({ children }: { children: React.Rea
   // here without an actor means the cookie is unreadable.
   if (!actor) redirect('/login');
 
-  const unread = await customerGet<{ unreadCount: number }>('/me/messages/unread-count')
-    .then((result) => result.unreadCount)
-    .catch(() => 0);
+  const [unread, streak] = await Promise.all([
+    customerGet<{ unreadCount: number }>('/me/messages/unread-count')
+      .then((result) => result.unreadCount)
+      .catch(() => 0),
+    customerGet<CheckInStatus>('/me/check-in').catch(() => null),
+  ]);
+
+  const shell = (children: React.ReactNode) =>
+    streak ? (
+      <StreakProvider initial={streak} flame={publicAsset('brand/streak/flame.webp')}>
+        {children}
+        <CheckInPrompt />
+        <StreakCalendar />
+      </StreakProvider>
+    ) : (
+      children
+    );
 
   return (
     <ChatSocketProvider realm="customer">
       <LiveUnreadProvider initial={unread}>
-        {/* Before first paint, so the portal never flashes the light theme. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: "document.documentElement.classList.add('night');",
-          }}
-        />
-        <NightMode />
-        <div className={`${slab.variable} flex min-h-svh flex-col`}>
-          <SkipLink />
-          <header className="bg-background/95 sticky top-0 z-10 border-b backdrop-blur">
-            <div className="mx-auto flex h-14 w-full max-w-3xl items-center justify-between gap-2 px-4 sm:px-6">
-              <Link href="/customer" className="rounded">
-                <Logo />
-              </Link>
+        {shell(
+          <>
+            {/* Before first paint, so the portal never flashes the light theme. */}
+            <script
+              dangerouslySetInnerHTML={{
+                __html: "document.documentElement.classList.add('night');",
+              }}
+            />
+            <NightMode fontClass={slab.variable} />
+            <div className={`${slab.variable} flex min-h-svh flex-col`}>
+              <SkipLink />
+              <header className="bg-background/95 sticky top-0 z-10 border-b backdrop-blur">
+                <div className="mx-auto flex h-14 w-full max-w-3xl items-center justify-between gap-2 px-4 sm:px-6">
+                  <Link href="/customer" className="rounded">
+                    <Logo />
+                  </Link>
 
-              <PortalTopNav />
+                  <PortalTopNav />
 
-              <div className="flex items-center gap-1">
-                <NotificationBell realm="customer" />
-                {/* A plain <a>, not <Link>: production Next.js prefetches visible
+                  <div className="flex items-center gap-1">
+                    <StreakButton />
+                    <NotificationBell realm="customer" />
+                    {/* A plain <a>, not <Link>: production Next.js prefetches visible
                 links, and prefetching this route runs it, which clears the
                 session cookies the moment any portal page renders. */}
-                <Button asChild variant="ghost" size="sm" aria-label="Sign out">
-                  <a href="/customer/logout">
-                    <LogOutIcon className="size-4" />
-                  </a>
-                </Button>
-              </div>
+                    <Button asChild variant="ghost" size="sm" aria-label="Sign out">
+                      <a href="/customer/logout">
+                        <LogOutIcon className="size-4" />
+                      </a>
+                    </Button>
+                  </div>
+                </div>
+              </header>
+
+              <main
+                id="main"
+                tabIndex={-1}
+                className="mx-auto w-full max-w-3xl flex-1 p-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:p-6 md:pb-10"
+              >
+                {children}
+              </main>
+
+              <AppPrompts
+                realm="customer"
+                className="bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-6"
+              />
+              <WinPop art={publicAsset('brand/mascot/trophy.webp')} />
+              <PortalBottomNav />
             </div>
-          </header>
-
-          <main
-            id="main"
-            tabIndex={-1}
-            className="mx-auto w-full max-w-3xl flex-1 p-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:p-6 md:pb-10"
-          >
-            {children}
-          </main>
-
-          <AppPrompts
-            realm="customer"
-            className="bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-6"
-          />
-          <WinPop art={publicAsset('brand/mascot/trophy.webp')} />
-          <PortalBottomNav />
-        </div>
+          </>,
+        )}
       </LiveUnreadProvider>
     </ChatSocketProvider>
   );

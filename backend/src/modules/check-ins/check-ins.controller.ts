@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Put } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, Put, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { StaffRole } from '@common/constants/app.constants';
 import { CurrentCustomer, CurrentStaff } from '@common/decorators/auth.decorators';
@@ -7,7 +7,7 @@ import { ResponseMessage } from '@common/decorators/response-message.decorator';
 import { ICurrentCustomer, ICurrentStaff } from '@common/interfaces/auth.interface';
 import { ApiErrors, ApiOkData } from '@common/swagger/api-response.decorators';
 import { CheckInsService } from './check-ins.service';
-import { CheckInSettingsDto, CheckInStatusDto } from './dto/check-in.dto';
+import { CheckInCalendarDto, CheckInSettingsDto, CheckInStatusDto } from './dto/check-in.dto';
 
 @ApiTags('Customer Portal')
 @Controller('me/check-in')
@@ -22,6 +22,18 @@ export class PlayerCheckInController {
   @ApiErrors(401)
   status(@CurrentCustomer() actor: ICurrentCustomer): Promise<CheckInStatusDto> {
     return this.checkIns.status(actor.id);
+  }
+
+  @Get('calendar')
+  @ResponseMessage('Check-in calendar')
+  @ApiOperation({ summary: 'The days you checked in during one month' })
+  @ApiOkData(CheckInCalendarDto)
+  @ApiErrors(401, 422)
+  calendar(
+    @CurrentCustomer() actor: ICurrentCustomer,
+    @Query('month') month: string,
+  ): Promise<CheckInCalendarDto> {
+    return this.checkIns.calendar(actor.id, month);
   }
 
   @Post()
@@ -56,7 +68,7 @@ export class CheckInSettingsController {
   @Put()
   @TeamAuth(StaffRole.MASTER)
   @ResponseMessage('Check-in settings saved')
-  @ApiOperation({ summary: 'Turn daily check-in on or off and set the day-7 bonus (master only)' })
+  @ApiOperation({ summary: 'Turn daily check-in on or off and set streak rewards (master only)' })
   @ApiOkData(CheckInSettingsDto)
   @ApiErrors(401, 403, 422)
   save(

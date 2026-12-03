@@ -17,10 +17,8 @@ import { staffUsers } from './staff-users.schema';
 
 /**
  * One row per player per day they checked in. The unique day makes a
- * double tap (or two tabs) count once, and the day-7 reward with it.
- *
- * `streakDay` is the place in the 7-day cycle (1-7); `streakLength` is the
- * whole run of consecutive days, which keeps counting past a cycle.
+ * double tap (or two tabs) count once, and any streak reward with it.
+ * `streakLength` is the run of consecutive days up to and including it.
  */
 export const checkIns = pgTable(
   'check_ins',
@@ -30,7 +28,6 @@ export const checkIns = pgTable(
       .notNull()
       .references(() => customers.id, { onDelete: 'cascade' }),
     day: date('day').notNull(),
-    streakDay: integer('streak_day').notNull(),
     streakLength: integer('streak_length').notNull(),
     rewardAmount: numeric('reward_amount', { precision: 18, scale: 2 }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -38,7 +35,7 @@ export const checkIns = pgTable(
   (table) => [
     uniqueIndex('uq_check_ins_customer_day').on(table.customerId, table.day),
     index('idx_check_ins_day').on(table.day),
-    check('chk_check_ins_streak_day', sql`${table.streakDay} BETWEEN 1 AND 7`),
+    check('chk_check_ins_streak_length', sql`${table.streakLength} >= 1`),
   ],
 );
 

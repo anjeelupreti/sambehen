@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
+import { PlusIcon, XIcon } from 'lucide-react';
 
 import {
   saveCheckInSettings,
@@ -14,61 +15,137 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { useAction } from '@/hooks/use-action';
 
-/** The master's switch and day-7 bonus for the players' daily check-in. */
+interface Row {
+  key: number;
+  days: string;
+  amount: string;
+}
+
+const toRows = (settings: CheckInSettings): Row[] =>
+  settings.milestones.map((milestone, index) => ({
+    key: index,
+    days: String(milestone.days),
+    amount: milestone.amount,
+  }));
+
+/**
+ * The master's daily check-in settings: on or off, and the rewards by
+ * streak length that players see ahead on their streak calendar.
+ */
 export function CheckInSettingsCard({ initial }: { initial: CheckInSettings }) {
   const switchId = useId();
-  const amountId = useId();
   const [enabled, setEnabled] = useState(initial.enabled);
-  const [amount, setAmount] = useState(
-    Number(initial.rewardAmount) > 0 ? initial.rewardAmount : '',
-  );
+  const [rows, setRows] = useState<Row[]>(() => toRows(initial));
+  const [nextKey, setNextKey] = useState(initial.milestones.length);
+  const [problem, setProblem] = useState<string | null>(null);
   const { run, pending, fieldErrors } = useAction(saveCheckInSettings);
-  const changed = enabled !== initial.enabled || (amount || '0.00') !== initial.rewardAmount;
+
+  const update = (key: number, change: Partial<Row>) =>
+    setRows((current) => current.map((row) => (row.key === key ? { ...row, ...change } : row)));
+
+  const add = () => {
+    const last = rows.reduce((most, row) => Math.max(most, Number(row.days) || 0), 0);
+    setRows((current) => [
+      ...current,
+      { key: nextKey, days: String(last ? last * 2 : 7), amount: '' },
+    ]);
+    setNextKey((key) => key + 1);
+  };
+
+  const save = async () => {
+    const milestones = rows.map((row) => ({
+      days: Number(row.days),
+      amount: row.amount.trim() || '0',
+    }));
+    if (milestones.some((m) => !Number.isInteger(m.days) || m.days < 1 || m.days > 365)) {
+      setProblem('Streak lengths are whole days, from 1 to 365.');
+      return;
+    }
+    if (new Set(milestones.map((m) => m.days)).size !== milestones.length) {
+      setProblem('Each streak length can have one reward.');
+      return;
+    }
+    if (milestones.some((m) => !/^\d+(\.\d{1,2})?$/.test(m.amount))) {
+      setProblem('Rewards are amounts like 5 or 2.50.');
+      return;
+    }
+    setProblem(null);
+    const result = await run({ enabled, milestones });
+    if (result.ok && result.data) setRows(toRows(result.data));
+  };
 
   return (
     <Card className="py-0">
-      <CardContent className="flex flex-wrap items-end gap-x-6 gap-y-4 p-5">
-        <div className="flex min-h-9 items-center gap-3">
+      <CardContent className="space-y-4 p-5">
+        <div className="flex items-center gap-3">
           <Switch id={switchId} checked={enabled} onCheckedChange={setEnabled} />
           <div className="flex items-center gap-1">
             <Label htmlFor={switchId} className="text-base font-semibold">
               Daily check-in
             </Label>
             <InfoTip>
-              Players tap once a day in their app. Seven days in a row pays the day-7 bonus into
-              their bonus balance; missing a day starts the week over.
+              Players check in once a day from a popup. Each reward is paid into the bonus balance
+              the day their streak reaches that length, once per streak. Missing a day ends the
+              streak. Players see the rewards ahead on their streak calendar.
             </InfoTip>
           </div>
         </div>
 
-        <div className="grid gap-1.5">
-          <Label htmlFor={amountId}>Day-7 bonus</Label>
-          <div className="relative w-36">
-            <span className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm">
-              $
-            </span>
-            <Input
-              id={amountId}
-              inputMode="decimal"
-              placeholder="0.00"
-              className="pl-6"
-              value={amount}
-              disabled={!enabled}
-              onChange={(event) => setAmount(event.target.value)}
-              aria-invalid={Boolean(fieldErrors.rewardAmount)}
-            />
+        <div className="space-y-2">
+          <div className="text-muted-foreground grid grid-cols-[7rem_8rem_2.25rem] gap-2 text-xs font-medium">
+            <span>Streak (days)</span>
+            <span>Reward</span>
           </div>
-          {fieldErrors.rewardAmount && (
-            <p className="text-destructive text-xs">{fieldErrors.rewardAmount}</p>
-          )}
+          {rows.map((row) => (
+            <div key={row.key} className="grid grid-cols-[7rem_8rem_2.25rem] items-center gap-2">
+              <Input
+                aria-label="Streak length in days"
+                inputMode="numeric"
+                value={row.days}
+                disabled={!enabled}
+                onChange={(event) => update(row.key, { days: event.target.value })}
+              />
+              <div className="relative">
+                <span className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm">
+                  $
+                </span>
+                <Input
+                  aria-label={`Reward for a ${row.days}-day streak`}
+                  inputMode="decimal"
+                  placeholder="0.00"
+                  className="pl-6"
+                  value={row.amount}
+                  disabled={!enabled}
+                  onChange={(event) => update(row.key, { amount: event.target.value })}
+                />
+              </div>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={`Remove the ${row.days}-day reward`}
+                disabled={!enabled}
+                onClick={() => setRows((current) => current.filter((r) => r.key !== row.key))}
+              >
+                <XIcon className="size-4" />
+              </Button>
+            </div>
+          ))}
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={!enabled || rows.length >= 20}
+            onClick={add}
+          >
+            <PlusIcon className="size-4" />
+            Add reward
+          </Button>
         </div>
 
-        <Button
-          size="sm"
-          className="h-9"
-          disabled={!changed || pending}
-          onClick={() => void run({ enabled, rewardAmount: amount.trim() || '0.00' })}
-        >
+        {(problem || fieldErrors.milestones) && (
+          <p className="text-destructive text-sm">{problem ?? fieldErrors.milestones}</p>
+        )}
+
+        <Button size="sm" disabled={pending} onClick={() => void save()}>
           {pending ? 'Saving…' : 'Save'}
         </Button>
       </CardContent>
