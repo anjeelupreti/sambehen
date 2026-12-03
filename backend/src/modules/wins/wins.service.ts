@@ -12,9 +12,19 @@ import { customers } from '@database/schema/customers.schema';
 import { games } from '@database/schema/games.schema';
 import { staffUsers } from '@database/schema/staff-users.schema';
 import { bigWins } from '@database/schema/wins.schema';
+import { PlayerNotificationKind } from '@modules/notifications/notification-kinds';
+import { NotificationsService } from '@modules/notifications/notifications.service';
+import { ReferralsService } from '@modules/referrals/referrals.service';
 import { AuditService } from '@shared/audit/audit.service';
 import { ScopeService } from '@shared/scope/scope.service';
-import { RecordWinDto, WinDto, WinFeedDto, WinFeedItemDto, WinListQueryDto } from './dto/win.dto';
+import {
+  RecordWinDto,
+  WinCardDto,
+  WinDto,
+  WinFeedDto,
+  WinFeedItemDto,
+  WinListQueryDto,
+} from './dto/win.dto';
 
 /** "Jolene Harper" → "Jolene H."; a username alone → "jo***". */
 export function publicName(fullName: string | null, username: string): string {
@@ -37,6 +47,8 @@ export class WinsService {
     private readonly scopeService: ScopeService,
     private readonly auditService: AuditService,
     private readonly events: EventEmitter2,
+    private readonly notifications: NotificationsService,
+    private readonly referrals: ReferralsService,
   ) {}
 
   // ── Staff ────────────────────────────────────────────────────
@@ -84,6 +96,7 @@ export class WinsService {
     });
 
     await this.announce(row.id);
+    await this.tellWinner(row.id);
     return this.requireWin(actor, row.id);
   }
 
@@ -267,6 +280,57 @@ export class WinsService {
 
   async setVisibility(customerId: string, show: boolean): Promise<void> {
     await this.db.update(customers).set({ showInWins: show }).where(eq(customers.id, customerId));
+  }
+
+  /** The winner hears first, with a way to share it. */
+  private async tellWinner(id: string): Promise<void> {
+    const [row] = await this.db
+      .select({ customerId: bigWins.customerId, amount: bigWins.amount, gameName: games.name })
+      .from(bigWins)
+      .leftJoin(games, eq(games.id, bigWins.gameId))
+      .where(eq(bigWins.id, id))
+      .limit(1);
+    if (!row) return;
+    const amount = new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: Number.isInteger(Number(row.amount)) ? 0 : 2,
+    }).format(Number(row.amount));
+    await this.notifications.notify({
+      realm: 'customer',
+      recipientIds: [row.customerId],
+      kind: PlayerNotificationKind.BIG_WIN,
+      title: `You won ${amount}`,
+      body: row.gameName ? `On ${row.gameName}. Tap to share it.` : 'Tap to share it.',
+      link: `/customer/wins?share=${id}`,
+    });
+  }
+
+  /** What the share card shows: the player's own win, and their invite. */
+  async card(customerId: string, id: string): Promise<WinCardDto> {
+    const [row] = await this.db
+      .select({
+        amount: bigWins.amount,
+        wonAt: bigWins.wonAt,
+        gameName: games.name,
+        fullName: customers.fullName,
+        username: customers.username,
+      })
+      .from(bigWins)
+      .innerJoin(customers, eq(customers.id, bigWins.customerId))
+      .leftJoin(games, eq(games.id, bigWins.gameId))
+      .where(and(eq(bigWins.id, id), eq(bigWins.customerId, customerId)))
+      .limit(1);
+    if (!row) throw new ResourceNotFoundException(ErrorCode.NOT_FOUND, 'Win not found');
+    const invite = await this.referrals.myReferral(customerId).catch(() => null);
+    return {
+      amount: row.amount,
+      wonAt: row.wonAt,
+      gameName: row.gameName,
+      firstName: (row.fullName ?? '').trim().split(/\s+/)[0] || row.username,
+      inviteCode: invite?.code ?? null,
+      inviteLink: invite?.referralLink ?? null,
+    };
   }
 
   /** Tells open player apps about a win, if it may be shown. */

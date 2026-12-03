@@ -106,6 +106,27 @@ export class WinFeedDto {
   showMine!: boolean;
 }
 
+/** What the player's share card shows. */
+export class WinCardDto {
+  @ApiProperty({ type: String, example: '2750.00' })
+  amount!: string;
+
+  @ApiProperty({ type: String, format: 'date-time' })
+  wonAt!: Date;
+
+  @ApiProperty({ type: String, nullable: true })
+  gameName!: string | null;
+
+  @ApiProperty()
+  firstName!: string;
+
+  @ApiProperty({ type: String, nullable: true })
+  inviteCode!: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  inviteLink!: string | null;
+}
+
 export class WinVisibilityDto {
   @ApiProperty()
   @IsBoolean()

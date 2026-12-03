@@ -252,6 +252,151 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/team/referral-programs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List referral programs
+     * @description Use `currentlyValid=true` for programs active and inside their window today.
+     */
+    get: operations['ReferralProgramsController_findAll'];
+    put?: never;
+    /**
+     * Create a referral program (master only)
+     * @description Defines what a referral is worth and what the referee must deposit to earn it. Only debits count towards the threshold — a credit paid back out must not keep someone qualified.
+     */
+    post: operations['ReferralProgramsController_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/team/referral-programs/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get a referral program */
+    get: operations['ReferralProgramsController_findOne'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Update a referral program (master only)
+     * @description Bonus changes apply to future rewards only. Amounts already granted are copied onto the referral row and are never rewritten.
+     */
+    patch: operations['ReferralProgramsController_update'];
+    trace?: never;
+  };
+  '/api/team/referral-programs/{id}/assign': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Issue codes to selected customers (master only)
+     * @description The master chooses who is eligible, so a code is always deliberately granted rather than self-generated. Customers who already hold a code for this program are skipped rather than issued a second shareable link. Ids outside the actor's scope are dropped.
+     */
+    post: operations['ReferralProgramsController_assign'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/team/referral-programs/{id}/codes': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Codes issued under this program
+     * @description Scoped: a manager sees only codes held by their own chain.
+     */
+    get: operations['ReferralProgramsController_codes'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/team/referrals': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List referrals within the actor's scope
+     * @description Scoped through the REFEREE — a referral belongs to whoever owns the customer that was brought in. `summary` reports counts by status and total bonus granted over the whole filtered set.
+     */
+    get: operations['ReferralsController_findAll'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/public/referral/{codeOrSlug}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Resolve a referral code or link
+     * @description Unauthenticated, for the signup page. Returns only what a prospective customer needs — program name, what they receive, what they must deposit — and never reveals who owns the code. Throttled, since it is a public lookup by guessable identifier.
+     */
+    get: operations['PublicReferralController_resolve'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/me/referral': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The signed-in customer's referral code, link and earnings
+     * @description Returns nulls when no code has been issued: codes are granted by a master, not generated on demand.
+     */
+    get: operations['MyReferralController_myReferral'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/team/staff': {
     parameters: {
       query?: never;
@@ -706,151 +851,6 @@ export interface paths {
      * @description Name, phone, location and photo. Email, username, status and money stay with staff. A photo must be one uploaded through the portal.
      */
     patch: operations['PortalController_updateProfile'];
-    trace?: never;
-  };
-  '/api/team/referral-programs': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List referral programs
-     * @description Use `currentlyValid=true` for programs active and inside their window today.
-     */
-    get: operations['ReferralProgramsController_findAll'];
-    put?: never;
-    /**
-     * Create a referral program (master only)
-     * @description Defines what a referral is worth and what the referee must deposit to earn it. Only debits count towards the threshold — a credit paid back out must not keep someone qualified.
-     */
-    post: operations['ReferralProgramsController_create'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/team/referral-programs/{id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Get a referral program */
-    get: operations['ReferralProgramsController_findOne'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    /**
-     * Update a referral program (master only)
-     * @description Bonus changes apply to future rewards only. Amounts already granted are copied onto the referral row and are never rewritten.
-     */
-    patch: operations['ReferralProgramsController_update'];
-    trace?: never;
-  };
-  '/api/team/referral-programs/{id}/assign': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Issue codes to selected customers (master only)
-     * @description The master chooses who is eligible, so a code is always deliberately granted rather than self-generated. Customers who already hold a code for this program are skipped rather than issued a second shareable link. Ids outside the actor's scope are dropped.
-     */
-    post: operations['ReferralProgramsController_assign'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/team/referral-programs/{id}/codes': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Codes issued under this program
-     * @description Scoped: a manager sees only codes held by their own chain.
-     */
-    get: operations['ReferralProgramsController_codes'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/team/referrals': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * List referrals within the actor's scope
-     * @description Scoped through the REFEREE — a referral belongs to whoever owns the customer that was brought in. `summary` reports counts by status and total bonus granted over the whole filtered set.
-     */
-    get: operations['ReferralsController_findAll'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/public/referral/{codeOrSlug}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Resolve a referral code or link
-     * @description Unauthenticated, for the signup page. Returns only what a prospective customer needs — program name, what they receive, what they must deposit — and never reveals who owns the code. Throttled, since it is a public lookup by guessable identifier.
-     */
-    get: operations['PublicReferralController_resolve'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/me/referral': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * The signed-in customer's referral code, link and earnings
-     * @description Returns nulls when no code has been issued: codes are granted by a master, not generated on demand.
-     */
-    get: operations['MyReferralController_myReferral'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
     trace?: never;
   };
   '/api/team/labels': {
@@ -2155,6 +2155,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/me/wins/{id}/card': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One of your own wins, for its share card */
+    get: operations['PlayerWinsController_card'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/me/wins/visibility': {
     parameters: {
       query?: never;
@@ -2165,6 +2182,45 @@ export interface paths {
     get?: never;
     /** Show or hide your own wins in the feed */
     put: operations['PlayerWinsController_visibility'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/me/check-in': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Your daily check-in streak */
+    get: operations['PlayerCheckInController_status'];
+    put?: never;
+    /**
+     * Check in for today
+     * @description Once per day; a second call returns today’s status unchanged.
+     */
+    post: operations['PlayerCheckInController_checkIn'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/team/check-in-settings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Daily check-in settings */
+    get: operations['CheckInSettingsController_get'];
+    /** Turn daily check-in on or off and set the day-7 bonus (master only) */
+    put: operations['CheckInSettingsController_save'];
     post?: never;
     delete?: never;
     options?: never;
@@ -2418,6 +2474,8 @@ export interface components {
       city?: string;
       state?: string;
       country?: string;
+      /** @description Invite code or link slug the player arrived through. An unusable code is ignored rather than failing the signup. */
+      referralCode?: string;
     };
     CustomerLoginResponseDto: {
       /** @description Short-lived bearer token for the Authorization header */
@@ -2427,6 +2485,199 @@ export interface components {
       /** @example Bearer */
       tokenType: string;
       user: components['schemas']['CustomerProfileDto'];
+    };
+    /** @enum {string} */
+    ReferralRewardType: 'fixed' | 'percentage';
+    ReferralProgramResponseDto: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+      description: string | null;
+      rewardType: components['schemas']['ReferralRewardType'];
+      referrerBonus: string;
+      refereeBonus: string;
+      minQualifyingDebit: string;
+      maxRewardsPerReferrer: number | null;
+      /** Format: date */
+      validFrom: string;
+      /** Format: date */
+      validTo: string | null;
+      isActive: boolean;
+      /** @description Active and inside the validity window today. */
+      isCurrentlyValid: boolean;
+      /** @description Codes issued under this program. */
+      issuedCodes?: number;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    CreateReferralProgramDto: {
+      /** @example Summer Friend Referral */
+      name: string;
+      description?: string;
+      /**
+       * @description How the bonus amounts are interpreted.
+       *
+       *     Allowed values:
+       *     - `fixed` — the configured amount is paid as-is.
+       *     - `percentage` — the amount is a percentage of the referee's qualifying deposits.
+       * @example fixed
+       */
+      rewardType: components['schemas']['ReferralRewardType'];
+      /**
+       * @description Paid to the customer who shared the code.
+       * @example 50.00
+       */
+      referrerBonus: string;
+      /**
+       * @description Paid to the customer who signed up through the code.
+       * @example 25.00
+       */
+      refereeBonus: string;
+      /**
+       * @description How much the referee must deposit before the reward is granted. 0 pays out on signup alone. Only debits count.
+       * @default 0.00
+       * @example 100.00
+       */
+      minQualifyingDebit: string;
+      /** @description Cap on rewards one referrer can earn under this program. Omit for unlimited. */
+      maxRewardsPerReferrer?: number;
+      /**
+       * Format: date
+       * @example 2026-07-01
+       */
+      validFrom: string;
+      /**
+       * Format: date
+       * @description Omit for open-ended.
+       * @example 2026-12-31
+       */
+      validTo?: string;
+    };
+    /** @enum {string} */
+    SortOrder: 'asc' | 'desc';
+    UpdateReferralProgramDto: {
+      name?: string;
+      description?: string;
+      /** @description Applies to future rewards only. Amounts already granted are copied onto the referral row and never rewritten. */
+      referrerBonus?: string;
+      refereeBonus?: string;
+      minQualifyingDebit?: string;
+      maxRewardsPerReferrer?: number;
+      /** Format: date */
+      validTo?: string;
+      isActive?: boolean;
+    };
+    AssignReferralCodesDto: {
+      /**
+       * @example [
+       *       "8f3c1e7a-2b4d-4c9f-9e1a-0d5b6c7a8e2f"
+       *     ]
+       */
+      ids: string[];
+      /** @description Cap on redemptions per issued code. Omit for unlimited. */
+      maxUses?: number;
+      /**
+       * Format: date-time
+       * @description When the issued codes stop working.
+       */
+      expiresAt?: string;
+    };
+    ReferralCodeResponseDto: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      customerId: string;
+      customerUsername: string | null;
+      /** @example BRZK7QP4 */
+      code: string;
+      /**
+       * @description Full shareable URL, built from REFERRAL_LINK_BASE_URL.
+       * @example http://localhost:3000/r/8fK2mQ7xR4nT
+       */
+      referralLink: string;
+      isActive: boolean;
+      /** @example 3 */
+      usageCount: number;
+      maxUses: number | null;
+      /** Format: date-time */
+      expiresAt: string | null;
+    };
+    /** @enum {string} */
+    ReferralStatus: 'pending' | 'qualified' | 'rewarded' | 'rejected';
+    ReferralResponseDto: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      programId: string;
+      programName: string;
+      /** Format: uuid */
+      referrerCustomerId: string;
+      referrerUsername: string | null;
+      /** Format: uuid */
+      refereeCustomerId: string;
+      refereeUsername: string | null;
+      status: components['schemas']['ReferralStatus'];
+      referrerReward: string | null;
+      refereeReward: string | null;
+      /** Format: date-time */
+      rewardedAt: string | null;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    ReferralSummaryDto: {
+      /** @example 240 */
+      totalReferrals: number;
+      /** @example 60 */
+      pending: number;
+      /** @example 180 */
+      rewarded: number;
+      /** @example 4 */
+      rejected: number;
+      /**
+       * @description Total bonus granted.
+       * @example 13500.00
+       */
+      totalRewarded: string;
+    };
+    PublicReferralDto: {
+      /** @example BRZK7QP4 */
+      code: string;
+      programName: string;
+      /** @description What the new customer receives. */
+      refereeBonus: string;
+      /** @description How much they must deposit to earn it. */
+      minQualifyingDebit: string;
+      /** @description False when expired, exhausted or deactivated. */
+      isValid: boolean;
+    };
+    MyReferralDto: {
+      /** @example BRZK7QP4 */
+      code: string | null;
+      referralLink: string | null;
+      /** @description The program this code was issued under. */
+      programName: string | null;
+      /** @description What a successful referral earns. */
+      referrerBonus: string | null;
+      /**
+       * @description People who signed up with this code.
+       * @example 5
+       */
+      totalReferred: number;
+      /**
+       * @description Referrals that have paid out.
+       * @example 3
+       */
+      totalRewarded: number;
+      /**
+       * @description Bonus earned from referrals.
+       * @example 150.00
+       */
+      totalEarned: string;
+      /**
+       * @description Current bonus balance.
+       * @example 150.00
+       */
+      bonusBalance: string;
     };
     StaffResponseDto: {
       /** Format: uuid */
@@ -2467,8 +2718,6 @@ export interface components {
       lastName?: string;
       phone?: string;
     };
-    /** @enum {string} */
-    SortOrder: 'asc' | 'desc';
     UpdateStaffDto: {
       firstName?: string;
       lastName?: string;
@@ -2776,197 +3025,6 @@ export interface components {
       country?: string;
       /** @description A photo uploaded through the portal, or null to remove it. */
       avatarUrl?: string | null;
-    };
-    /** @enum {string} */
-    ReferralRewardType: 'fixed' | 'percentage';
-    ReferralProgramResponseDto: {
-      /** Format: uuid */
-      id: string;
-      name: string;
-      description: string | null;
-      rewardType: components['schemas']['ReferralRewardType'];
-      referrerBonus: string;
-      refereeBonus: string;
-      minQualifyingDebit: string;
-      maxRewardsPerReferrer: number | null;
-      /** Format: date */
-      validFrom: string;
-      /** Format: date */
-      validTo: string | null;
-      isActive: boolean;
-      /** @description Active and inside the validity window today. */
-      isCurrentlyValid: boolean;
-      /** @description Codes issued under this program. */
-      issuedCodes?: number;
-      /** Format: date-time */
-      createdAt: string;
-    };
-    CreateReferralProgramDto: {
-      /** @example Summer Friend Referral */
-      name: string;
-      description?: string;
-      /**
-       * @description How the bonus amounts are interpreted.
-       *
-       *     Allowed values:
-       *     - `fixed` — the configured amount is paid as-is.
-       *     - `percentage` — the amount is a percentage of the referee's qualifying deposits.
-       * @example fixed
-       */
-      rewardType: components['schemas']['ReferralRewardType'];
-      /**
-       * @description Paid to the customer who shared the code.
-       * @example 50.00
-       */
-      referrerBonus: string;
-      /**
-       * @description Paid to the customer who signed up through the code.
-       * @example 25.00
-       */
-      refereeBonus: string;
-      /**
-       * @description How much the referee must deposit before the reward is granted. 0 pays out on signup alone. Only debits count.
-       * @default 0.00
-       * @example 100.00
-       */
-      minQualifyingDebit: string;
-      /** @description Cap on rewards one referrer can earn under this program. Omit for unlimited. */
-      maxRewardsPerReferrer?: number;
-      /**
-       * Format: date
-       * @example 2026-07-01
-       */
-      validFrom: string;
-      /**
-       * Format: date
-       * @description Omit for open-ended.
-       * @example 2026-12-31
-       */
-      validTo?: string;
-    };
-    UpdateReferralProgramDto: {
-      name?: string;
-      description?: string;
-      /** @description Applies to future rewards only. Amounts already granted are copied onto the referral row and never rewritten. */
-      referrerBonus?: string;
-      refereeBonus?: string;
-      minQualifyingDebit?: string;
-      maxRewardsPerReferrer?: number;
-      /** Format: date */
-      validTo?: string;
-      isActive?: boolean;
-    };
-    AssignReferralCodesDto: {
-      /**
-       * @example [
-       *       "8f3c1e7a-2b4d-4c9f-9e1a-0d5b6c7a8e2f"
-       *     ]
-       */
-      ids: string[];
-      /** @description Cap on redemptions per issued code. Omit for unlimited. */
-      maxUses?: number;
-      /**
-       * Format: date-time
-       * @description When the issued codes stop working.
-       */
-      expiresAt?: string;
-    };
-    ReferralCodeResponseDto: {
-      /** Format: uuid */
-      id: string;
-      /** Format: uuid */
-      customerId: string;
-      customerUsername: string | null;
-      /** @example BRZK7QP4 */
-      code: string;
-      /**
-       * @description Full shareable URL, built from REFERRAL_LINK_BASE_URL.
-       * @example http://localhost:3000/r/8fK2mQ7xR4nT
-       */
-      referralLink: string;
-      isActive: boolean;
-      /** @example 3 */
-      usageCount: number;
-      maxUses: number | null;
-      /** Format: date-time */
-      expiresAt: string | null;
-    };
-    /** @enum {string} */
-    ReferralStatus: 'pending' | 'qualified' | 'rewarded' | 'rejected';
-    ReferralResponseDto: {
-      /** Format: uuid */
-      id: string;
-      /** Format: uuid */
-      programId: string;
-      programName: string;
-      /** Format: uuid */
-      referrerCustomerId: string;
-      referrerUsername: string | null;
-      /** Format: uuid */
-      refereeCustomerId: string;
-      refereeUsername: string | null;
-      status: components['schemas']['ReferralStatus'];
-      referrerReward: string | null;
-      refereeReward: string | null;
-      /** Format: date-time */
-      rewardedAt: string | null;
-      /** Format: date-time */
-      createdAt: string;
-    };
-    ReferralSummaryDto: {
-      /** @example 240 */
-      totalReferrals: number;
-      /** @example 60 */
-      pending: number;
-      /** @example 180 */
-      rewarded: number;
-      /** @example 4 */
-      rejected: number;
-      /**
-       * @description Total bonus granted.
-       * @example 13500.00
-       */
-      totalRewarded: string;
-    };
-    PublicReferralDto: {
-      /** @example BRZK7QP4 */
-      code: string;
-      programName: string;
-      /** @description What the new customer receives. */
-      refereeBonus: string;
-      /** @description How much they must deposit to earn it. */
-      minQualifyingDebit: string;
-      /** @description False when expired, exhausted or deactivated. */
-      isValid: boolean;
-    };
-    MyReferralDto: {
-      /** @example BRZK7QP4 */
-      code: string | null;
-      referralLink: string | null;
-      /** @description The program this code was issued under. */
-      programName: string | null;
-      /** @description What a successful referral earns. */
-      referrerBonus: string | null;
-      /**
-       * @description People who signed up with this code.
-       * @example 5
-       */
-      totalReferred: number;
-      /**
-       * @description Referrals that have paid out.
-       * @example 3
-       */
-      totalRewarded: number;
-      /**
-       * @description Bonus earned from referrals.
-       * @example 150.00
-       */
-      totalEarned: string;
-      /**
-       * @description Current bonus balance.
-       * @example 150.00
-       */
-      bonusBalance: string;
     };
     LabelWithUsageDto: {
       /** Format: uuid */
@@ -4256,8 +4314,45 @@ export interface components {
       /** @description Whether the signed-in player’s wins are shown to others. */
       showMine: boolean;
     };
+    WinCardDto: {
+      /** @example 2750.00 */
+      amount: string;
+      /** Format: date-time */
+      wonAt: string;
+      gameName: string | null;
+      firstName: string;
+      inviteCode: string | null;
+      inviteLink: string | null;
+    };
     WinVisibilityDto: {
       show: boolean;
+    };
+    CheckInStatusDto: {
+      /** @description Off when the master has switched daily check-in off. */
+      enabled: boolean;
+      checkedInToday: boolean;
+      /**
+       * @description Days done in the current 7-day cycle, 0-7.
+       * @example 3
+       */
+      streakDay: number;
+      /**
+       * @description Consecutive days checked in, past cycles included.
+       * @example 10
+       */
+      streakLength: number;
+      /** @description Bonus for completing day 7; null when it is badge only. */
+      rewardAmount: string | null;
+      /** @description The bonus this check-in just paid, on the check-in response only. */
+      rewarded: string | null;
+    };
+    CheckInSettingsDto: {
+      enabled: boolean;
+      /**
+       * @description Bonus on day 7. 0 for none.
+       * @example 5.00
+       */
+      rewardAmount: string;
     };
   };
   responses: never;
@@ -4902,6 +4997,520 @@ export interface operations {
         content: {
           'application/json': components['schemas']['ApiResponseDto'] & {
             data?: components['schemas']['CustomerProfileDto'];
+          };
+        };
+      };
+      /**
+       * @description Missing, expired or invalid access token
+       *
+       *     Missing, expired or invalid customer access token
+       */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+    };
+  };
+  ReferralProgramsController_findAll: {
+    parameters: {
+      query?: {
+        page?: number;
+        /** @description Rows per page. Capped at 200. */
+        limit?: number;
+        /** @description Free-text search. Matched case-insensitively across the searchable columns of the resource; LIKE wildcards in the term are escaped. */
+        search?: string;
+        /** @description Column to sort by. One of: name, validFrom, validTo, createdAt. */
+        sortBy?: 'name' | 'validFrom' | 'validTo' | 'createdAt';
+        /** @description Sort direction. Allowed values: `asc`, `desc`. */
+        sortOrder?: components['schemas']['SortOrder'];
+        /** @description Inclusive lower bound (ISO 8601). Ignored when lastNDays is supplied. */
+        dateFrom?: string;
+        /** @description Inclusive upper bound (ISO 8601). Ignored when lastNDays is supplied. */
+        dateTo?: string;
+        /** @description Rolling window ending now. Takes precedence over dateFrom/dateTo. */
+        lastNDays?: number;
+        isActive?: boolean;
+        /** @description true returns only programs valid today: active and inside their validity window. */
+        currentlyValid?: boolean;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Request completed successfully */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'] & {
+            data?: components['schemas']['ReferralProgramResponseDto'][];
+            meta?: components['schemas']['PaginationMetaDto'];
+          };
+        };
+      };
+      /** @description Missing, expired or invalid access token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+      /** @description Validation failed, or a business rule rejected semantically valid input */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+    };
+  };
+  ReferralProgramsController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateReferralProgramDto'];
+      };
+    };
+    responses: {
+      /** @description Referral program created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'] & {
+            data?: components['schemas']['ReferralProgramResponseDto'];
+          };
+        };
+      };
+      /**
+       * @description Missing, expired or invalid access token
+       *
+       *     Missing, expired or invalid team access token
+       */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+      /**
+       * @description Authenticated, but the role lacks this capability
+       *
+       *     Requires role: master
+       */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+      /** @description Validation failed, or a business rule rejected semantically valid input */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+    };
+  };
+  ReferralProgramsController_findOne: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Request completed successfully */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'] & {
+            data?: components['schemas']['ReferralProgramResponseDto'];
+          };
+        };
+      };
+      /** @description Missing, expired or invalid access token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+      /** @description Resource does not exist, or lies outside the actor's scope. Cross-scope access returns 404 rather than 403 so the API never confirms that another chain's record exists. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+    };
+  };
+  ReferralProgramsController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateReferralProgramDto'];
+      };
+    };
+    responses: {
+      /** @description Request completed successfully */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'] & {
+            data?: components['schemas']['ReferralProgramResponseDto'];
+          };
+        };
+      };
+      /**
+       * @description Missing, expired or invalid access token
+       *
+       *     Missing, expired or invalid team access token
+       */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+      /**
+       * @description Authenticated, but the role lacks this capability
+       *
+       *     Requires role: master
+       */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+      /** @description Resource does not exist, or lies outside the actor's scope. Cross-scope access returns 404 rather than 403 so the API never confirms that another chain's record exists. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+      /** @description Validation failed, or a business rule rejected semantically valid input */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+    };
+  };
+  ReferralProgramsController_assign: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AssignReferralCodesDto'];
+      };
+    };
+    responses: {
+      /** @description Issued codes and skipped count */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'] & {
+            data?: components['schemas']['Object'];
+          };
+        };
+      };
+      /**
+       * @description Missing, expired or invalid access token
+       *
+       *     Missing, expired or invalid team access token
+       */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+      /**
+       * @description Authenticated, but the role lacks this capability
+       *
+       *     Requires role: master
+       */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+      /** @description Resource does not exist, or lies outside the actor's scope. Cross-scope access returns 404 rather than 403 so the API never confirms that another chain's record exists. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+      /** @description Validation failed, or a business rule rejected semantically valid input */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+    };
+  };
+  ReferralProgramsController_codes: {
+    parameters: {
+      query: {
+        page: number;
+        limit: number;
+      };
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Request completed successfully */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'] & {
+            data?: components['schemas']['ReferralCodeResponseDto'][];
+            meta?: components['schemas']['PaginationMetaDto'];
+          };
+        };
+      };
+      /** @description Missing, expired or invalid access token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+      /** @description Resource does not exist, or lies outside the actor's scope. Cross-scope access returns 404 rather than 403 so the API never confirms that another chain's record exists. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+      /** @description Validation failed, or a business rule rejected semantically valid input */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+    };
+  };
+  ReferralsController_findAll: {
+    parameters: {
+      query?: {
+        page?: number;
+        /** @description Rows per page. Capped at 200. */
+        limit?: number;
+        /** @description Free-text search. Matched case-insensitively across the searchable columns of the resource; LIKE wildcards in the term are escaped. */
+        search?: string;
+        /** @description Column to sort by. One of: status, createdAt, rewardedAt. */
+        sortBy?: 'status' | 'createdAt' | 'rewardedAt';
+        /** @description Sort direction. Allowed values: `asc`, `desc`. */
+        sortOrder?: components['schemas']['SortOrder'];
+        /** @description Inclusive lower bound (ISO 8601). Ignored when lastNDays is supplied. */
+        dateFrom?: string;
+        /** @description Inclusive upper bound (ISO 8601). Ignored when lastNDays is supplied. */
+        dateTo?: string;
+        /** @description Rolling window ending now. Takes precedence over dateFrom/dateTo. */
+        lastNDays?: number;
+        status?: components['schemas']['ReferralStatus'];
+        programId?: string;
+        referrerCustomerId?: string;
+        /** @description Master only. */
+        managerId?: string;
+        /** @description Master, or a manager's own store. */
+        storeId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Request completed successfully */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'] & {
+            data?: components['schemas']['ReferralResponseDto'][];
+            meta?: components['schemas']['PaginationMetaDto'];
+            summary?: components['schemas']['ReferralSummaryDto'];
+          };
+        };
+      };
+      /** @description Missing, expired or invalid access token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+      /** @description Resource does not exist, or lies outside the actor's scope. Cross-scope access returns 404 rather than 403 so the API never confirms that another chain's record exists. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+      /** @description Validation failed, or a business rule rejected semantically valid input */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+    };
+  };
+  PublicReferralController_resolve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Either the typed code or the link slug. */
+        codeOrSlug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Request completed successfully */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'] & {
+            data?: components['schemas']['PublicReferralDto'];
+          };
+        };
+      };
+      /** @description Resource does not exist, or lies outside the actor's scope. Cross-scope access returns 404 rather than 403 so the API never confirms that another chain's record exists. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+      /** @description Rate limit exceeded */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+    };
+  };
+  MyReferralController_myReferral: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Request completed successfully */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'] & {
+            data?: components['schemas']['MyReferralDto'];
           };
         };
       };
@@ -6653,520 +7262,6 @@ export interface operations {
       };
       /** @description Validation failed, or a business rule rejected semantically valid input */
       422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'];
-        };
-      };
-    };
-  };
-  ReferralProgramsController_findAll: {
-    parameters: {
-      query?: {
-        page?: number;
-        /** @description Rows per page. Capped at 200. */
-        limit?: number;
-        /** @description Free-text search. Matched case-insensitively across the searchable columns of the resource; LIKE wildcards in the term are escaped. */
-        search?: string;
-        /** @description Column to sort by. One of: name, validFrom, validTo, createdAt. */
-        sortBy?: 'name' | 'validFrom' | 'validTo' | 'createdAt';
-        /** @description Sort direction. Allowed values: `asc`, `desc`. */
-        sortOrder?: components['schemas']['SortOrder'];
-        /** @description Inclusive lower bound (ISO 8601). Ignored when lastNDays is supplied. */
-        dateFrom?: string;
-        /** @description Inclusive upper bound (ISO 8601). Ignored when lastNDays is supplied. */
-        dateTo?: string;
-        /** @description Rolling window ending now. Takes precedence over dateFrom/dateTo. */
-        lastNDays?: number;
-        isActive?: boolean;
-        /** @description true returns only programs valid today: active and inside their validity window. */
-        currentlyValid?: boolean;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Request completed successfully */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'] & {
-            data?: components['schemas']['ReferralProgramResponseDto'][];
-            meta?: components['schemas']['PaginationMetaDto'];
-          };
-        };
-      };
-      /** @description Missing, expired or invalid access token */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'];
-        };
-      };
-      /** @description Validation failed, or a business rule rejected semantically valid input */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'];
-        };
-      };
-    };
-  };
-  ReferralProgramsController_create: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['CreateReferralProgramDto'];
-      };
-    };
-    responses: {
-      /** @description Referral program created */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'] & {
-            data?: components['schemas']['ReferralProgramResponseDto'];
-          };
-        };
-      };
-      /**
-       * @description Missing, expired or invalid access token
-       *
-       *     Missing, expired or invalid team access token
-       */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'];
-        };
-      };
-      /**
-       * @description Authenticated, but the role lacks this capability
-       *
-       *     Requires role: master
-       */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'];
-        };
-      };
-      /** @description Validation failed, or a business rule rejected semantically valid input */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'];
-        };
-      };
-    };
-  };
-  ReferralProgramsController_findOne: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Request completed successfully */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'] & {
-            data?: components['schemas']['ReferralProgramResponseDto'];
-          };
-        };
-      };
-      /** @description Missing, expired or invalid access token */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'];
-        };
-      };
-      /** @description Resource does not exist, or lies outside the actor's scope. Cross-scope access returns 404 rather than 403 so the API never confirms that another chain's record exists. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'];
-        };
-      };
-    };
-  };
-  ReferralProgramsController_update: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['UpdateReferralProgramDto'];
-      };
-    };
-    responses: {
-      /** @description Request completed successfully */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'] & {
-            data?: components['schemas']['ReferralProgramResponseDto'];
-          };
-        };
-      };
-      /**
-       * @description Missing, expired or invalid access token
-       *
-       *     Missing, expired or invalid team access token
-       */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'];
-        };
-      };
-      /**
-       * @description Authenticated, but the role lacks this capability
-       *
-       *     Requires role: master
-       */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'];
-        };
-      };
-      /** @description Resource does not exist, or lies outside the actor's scope. Cross-scope access returns 404 rather than 403 so the API never confirms that another chain's record exists. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'];
-        };
-      };
-      /** @description Validation failed, or a business rule rejected semantically valid input */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'];
-        };
-      };
-    };
-  };
-  ReferralProgramsController_assign: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['AssignReferralCodesDto'];
-      };
-    };
-    responses: {
-      /** @description Issued codes and skipped count */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'] & {
-            data?: components['schemas']['Object'];
-          };
-        };
-      };
-      /**
-       * @description Missing, expired or invalid access token
-       *
-       *     Missing, expired or invalid team access token
-       */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'];
-        };
-      };
-      /**
-       * @description Authenticated, but the role lacks this capability
-       *
-       *     Requires role: master
-       */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'];
-        };
-      };
-      /** @description Resource does not exist, or lies outside the actor's scope. Cross-scope access returns 404 rather than 403 so the API never confirms that another chain's record exists. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'];
-        };
-      };
-      /** @description Validation failed, or a business rule rejected semantically valid input */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'];
-        };
-      };
-    };
-  };
-  ReferralProgramsController_codes: {
-    parameters: {
-      query: {
-        page: number;
-        limit: number;
-      };
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Request completed successfully */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'] & {
-            data?: components['schemas']['ReferralCodeResponseDto'][];
-            meta?: components['schemas']['PaginationMetaDto'];
-          };
-        };
-      };
-      /** @description Missing, expired or invalid access token */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'];
-        };
-      };
-      /** @description Resource does not exist, or lies outside the actor's scope. Cross-scope access returns 404 rather than 403 so the API never confirms that another chain's record exists. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'];
-        };
-      };
-      /** @description Validation failed, or a business rule rejected semantically valid input */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'];
-        };
-      };
-    };
-  };
-  ReferralsController_findAll: {
-    parameters: {
-      query?: {
-        page?: number;
-        /** @description Rows per page. Capped at 200. */
-        limit?: number;
-        /** @description Free-text search. Matched case-insensitively across the searchable columns of the resource; LIKE wildcards in the term are escaped. */
-        search?: string;
-        /** @description Column to sort by. One of: status, createdAt, rewardedAt. */
-        sortBy?: 'status' | 'createdAt' | 'rewardedAt';
-        /** @description Sort direction. Allowed values: `asc`, `desc`. */
-        sortOrder?: components['schemas']['SortOrder'];
-        /** @description Inclusive lower bound (ISO 8601). Ignored when lastNDays is supplied. */
-        dateFrom?: string;
-        /** @description Inclusive upper bound (ISO 8601). Ignored when lastNDays is supplied. */
-        dateTo?: string;
-        /** @description Rolling window ending now. Takes precedence over dateFrom/dateTo. */
-        lastNDays?: number;
-        status?: components['schemas']['ReferralStatus'];
-        programId?: string;
-        referrerCustomerId?: string;
-        /** @description Master only. */
-        managerId?: string;
-        /** @description Master, or a manager's own store. */
-        storeId?: string;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Request completed successfully */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'] & {
-            data?: components['schemas']['ReferralResponseDto'][];
-            meta?: components['schemas']['PaginationMetaDto'];
-            summary?: components['schemas']['ReferralSummaryDto'];
-          };
-        };
-      };
-      /** @description Missing, expired or invalid access token */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'];
-        };
-      };
-      /** @description Resource does not exist, or lies outside the actor's scope. Cross-scope access returns 404 rather than 403 so the API never confirms that another chain's record exists. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'];
-        };
-      };
-      /** @description Validation failed, or a business rule rejected semantically valid input */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'];
-        };
-      };
-    };
-  };
-  PublicReferralController_resolve: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        /** @description Either the typed code or the link slug. */
-        codeOrSlug: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Request completed successfully */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'] & {
-            data?: components['schemas']['PublicReferralDto'];
-          };
-        };
-      };
-      /** @description Resource does not exist, or lies outside the actor's scope. Cross-scope access returns 404 rather than 403 so the API never confirms that another chain's record exists. */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'];
-        };
-      };
-      /** @description Rate limit exceeded */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'];
-        };
-      };
-    };
-  };
-  MyReferralController_myReferral: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Request completed successfully */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiResponseDto'] & {
-            data?: components['schemas']['MyReferralDto'];
-          };
-        };
-      };
-      /**
-       * @description Missing, expired or invalid access token
-       *
-       *     Missing, expired or invalid customer access token
-       */
-      401: {
         headers: {
           [name: string]: unknown;
         };
@@ -11897,6 +11992,48 @@ export interface operations {
       };
     };
   };
+  PlayerWinsController_card: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Request completed successfully */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'] & {
+            data?: components['schemas']['WinCardDto'];
+          };
+        };
+      };
+      /** @description Missing, expired or invalid access token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+      /** @description Resource does not exist, or lies outside the actor's scope. Cross-scope access returns 404 rather than 403 so the API never confirms that another chain's record exists. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+    };
+  };
   PlayerWinsController_visibility: {
     parameters: {
       query?: never;
@@ -11924,6 +12061,169 @@ export interface operations {
       };
       /** @description Missing, expired or invalid access token */
       401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+      /** @description Validation failed, or a business rule rejected semantically valid input */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+    };
+  };
+  PlayerCheckInController_status: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Request completed successfully */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'] & {
+            data?: components['schemas']['CheckInStatusDto'];
+          };
+        };
+      };
+      /** @description Missing, expired or invalid access token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+    };
+  };
+  PlayerCheckInController_checkIn: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Request completed successfully */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'] & {
+            data?: components['schemas']['CheckInStatusDto'];
+          };
+        };
+      };
+      /** @description Missing, expired or invalid access token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+      /** @description Resource does not exist, or lies outside the actor's scope. Cross-scope access returns 404 rather than 403 so the API never confirms that another chain's record exists. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+    };
+  };
+  CheckInSettingsController_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Request completed successfully */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'] & {
+            data?: components['schemas']['CheckInSettingsDto'];
+          };
+        };
+      };
+      /** @description Missing, expired or invalid access token */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+    };
+  };
+  CheckInSettingsController_save: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CheckInSettingsDto'];
+      };
+    };
+    responses: {
+      /** @description Request completed successfully */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'] & {
+            data?: components['schemas']['CheckInSettingsDto'];
+          };
+        };
+      };
+      /**
+       * @description Missing, expired or invalid access token
+       *
+       *     Missing, expired or invalid team access token
+       */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+      /**
+       * @description Authenticated, but the role lacks this capability
+       *
+       *     Requires role: master
+       */
+      403: {
         headers: {
           [name: string]: unknown;
         };

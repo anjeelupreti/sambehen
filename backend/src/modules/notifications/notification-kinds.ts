@@ -15,6 +15,8 @@ export enum PlayerNotificationKind {
   MILESTONE = 'milestone',
   REFERRAL_BONUS = 'referral_bonus',
   ACCOUNT_APPROVED = 'account_approved',
+  BIG_WIN = 'big_win',
+  CHECK_IN_REWARD = 'check_in_reward',
 }
 
 export type NotificationRealm = 'team' | 'customer';

@@ -134,6 +134,13 @@
       "when": 1795762699511,
       "tag": "0018_big_wins",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796294050267,
+      "tag": "0019_check_ins",
+      "breakpoints": true
     }
   ]
 }

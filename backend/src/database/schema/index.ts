@@ -19,3 +19,4 @@ export * from './email.schema';
 export * from './labels.schema';
 export * from './notifications.schema';
 export * from './wins.schema';
+export * from './check-ins.schema';

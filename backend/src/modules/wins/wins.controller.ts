@@ -28,6 +28,7 @@ import {
 import {
   RecordWinDto,
   UpdateWinDto,
+  WinCardDto,
   WinDto,
   WinFeedDto,
   WinListQueryDto,
@@ -109,6 +110,18 @@ export class PlayerWinsController {
   @ApiErrors(401)
   feed(@CurrentCustomer() actor: ICurrentCustomer): Promise<WinFeedDto> {
     return this.wins.feed(actor.id);
+  }
+
+  @Get(':id/card')
+  @ResponseMessage('Win card')
+  @ApiOperation({ summary: 'One of your own wins, for its share card' })
+  @ApiOkData(WinCardDto)
+  @ApiErrors(401, 404)
+  card(
+    @CurrentCustomer() actor: ICurrentCustomer,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<WinCardDto> {
+    return this.wins.card(actor.id, id);
   }
 
   @Put('visibility')

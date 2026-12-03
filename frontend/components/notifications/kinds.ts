@@ -1,6 +1,7 @@
 import {
   BellIcon,
   CakeIcon,
+  CalendarCheckIcon,
   CheckCircle2Icon,
   ClockIcon,
   CrownIcon,
@@ -8,6 +9,7 @@ import {
   MegaphoneIcon,
   MessageSquareIcon,
   ReceiptIcon,
+  TrophyIcon,
   UserPlusIcon,
   UsersIcon,
   type LucideIcon,
@@ -56,6 +58,8 @@ export const KINDS: Record<NotificationRealm, KindInfo[]> = {
     { kind: 'vip_tier', label: 'VIP tiers', icon: CrownIcon },
     { kind: 'milestone', label: 'Milestones', icon: CakeIcon },
     { kind: 'referral_bonus', label: 'Invite bonuses', icon: GiftIcon },
+    { kind: 'big_win', label: 'Your big wins', icon: TrophyIcon },
+    { kind: 'check_in_reward', label: 'Check-in rewards', icon: CalendarCheckIcon },
     { kind: 'account_approved', label: 'Account approved', icon: CheckCircle2Icon, hidden: true },
   ],
 };

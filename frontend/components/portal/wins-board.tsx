@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useId, useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { Share2Icon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { setShowMyWins } from '@/app/customer/(portal)/wins/actions';
@@ -9,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { ago, winAmount } from './night/format';
 import { GameMark } from './night/game-mark';
+import { ShareWinDialog } from './share-win';
 import { useLiveWins, type FeedWin } from './night/use-live-wins';
 
 const name = (win: FeedWin) => (win.mine ? 'You' : win.displayName);
@@ -83,12 +86,23 @@ export function WinsBoard({
   recent,
   top,
   showMine,
+  inviteLink,
 }: {
   recent: FeedWin[];
   top: FeedWin[];
   showMine: boolean;
+  inviteLink: string | null;
 }) {
   const live = useLiveWins(recent);
+  // ?share=<id> arrives from the "You won" notification.
+  const params = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const [sharing, setSharing] = useState<string | null>(params.get('share'));
+  const closeShare = () => {
+    setSharing(null);
+    if (params.get('share')) router.replace(pathname, { scroll: false });
+  };
   // Times are relative to now, so they are filled in after load (and kept
   // fresh) rather than rendered on the server, where "now" differs.
   const [, setTick] = useState(0);
@@ -144,6 +158,16 @@ export function WinsBoard({
                   </p>
                 </div>
                 <span className="font-slab text-lg text-gold">{winAmount(win.amount)}</span>
+                {win.mine && (
+                  <button
+                    type="button"
+                    onClick={() => setSharing(win.id)}
+                    aria-label={`Share your ${winAmount(win.amount)} win`}
+                    className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/70 -mr-1 grid size-9 place-items-center rounded-full outline-none focus-visible:ring-[3px]"
+                  >
+                    <Share2Icon className="size-4" />
+                  </button>
+                )}
               </li>
             ))}
           </ul>
@@ -151,6 +175,8 @@ export function WinsBoard({
       </section>
 
       <ShowMine initial={showMine} />
+
+      <ShareWinDialog winId={sharing} inviteLink={inviteLink} onClose={closeShare} />
     </div>
   );
 }

@@ -41,4 +41,11 @@ export default registerAs('business', () => ({
    * timezone concept, so exports commit to one and label it.
    */
   exportTimezone: process.env.EXPORT_TIMEZONE || 'UTC',
+
+  /**
+   * Where the business's day starts and ends, for things counted per day
+   * such as the daily check-in. A US operator's players expect "today" to
+   * flip at their midnight, not UTC's.
+   */
+  timezone: process.env.BUSINESS_TIMEZONE || 'America/Chicago',
 }));

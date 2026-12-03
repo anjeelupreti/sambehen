@@ -20,11 +20,13 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { apiList } from '@/lib/api';
+import { apiGet, apiList } from '@/lib/api';
 import { formatCount, formatDateTime } from '@/lib/money';
 import type { SpinEvent, SpinWinner, SpinWinnerSummary } from '@/lib/types';
 import { getActor } from '@/lib/session';
 import { RecordWinnersModal } from '@/components/spin/record-winners-modal';
+import { CheckInSettingsCard } from '@/components/spin/check-in-settings';
+import type { CheckInSettings } from './check-in-actions';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/money';
 
@@ -94,6 +96,10 @@ export default async function SpinWinnersPage({
   );
 
   const { data: events } = await eventsPromise;
+  const checkIn =
+    actor?.role === 'master'
+      ? await apiGet<CheckInSettings>('/team/check-in-settings').catch(() => null)
+      : null;
 
   return (
     <div className="space-y-6">
@@ -103,6 +109,8 @@ export default async function SpinWinnersPage({
         </div>
         <ExportButton exportKey="spin-winners" />
       </header>
+
+      {checkIn && <CheckInSettingsCard initial={checkIn} />}
 
       <SpinEventsSection events={events} canManage={actor?.role === 'master'} />
 
