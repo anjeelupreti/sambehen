@@ -1,5 +1,7 @@
 'use client';
 
+/* eslint-disable @next/next/no-img-element -- small static artwork */
+
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { CheckIcon, GiftIcon } from 'lucide-react';
@@ -17,7 +19,14 @@ const DAYS = [1, 2, 3, 4, 5, 6, 7];
  * The daily check-in: seven tiles, one tap a day. Day 7 carries the bonus
  * the master set, if any; missing a day starts the row over.
  */
-export function CheckInCard({ initial }: { initial: CheckInStatus }) {
+export function CheckInCard({
+  initial,
+  flame,
+}: {
+  initial: CheckInStatus;
+  /** The 3D flame, once its art is in public/brand/streak; a check mark until then. */
+  flame: string | null;
+}) {
   const router = useRouter();
   const [status, setStatus] = useState(initial);
   const [stamped, setStamped] = useState<number | null>(null);
@@ -57,7 +66,10 @@ export function CheckInCard({ initial }: { initial: CheckInStatus }) {
           </InfoTip>
         </div>
         {status.streakLength >= 2 && (
-          <span className="font-slab text-gold text-sm">{status.streakLength}-day streak</span>
+          <span className="font-slab text-gold flex items-center gap-1 text-sm">
+            {flame && <img src={flame} alt="" className="-my-1 size-6" />}
+            {status.streakLength}-day streak
+          </span>
         )}
       </div>
 
@@ -72,12 +84,19 @@ export function CheckInCard({ initial }: { initial: CheckInStatus }) {
               aria-label={`Day ${day}${done ? ', checked in' : ''}${last && reward ? `, ${reward} bonus` : ''}`}
               className={cn(
                 'flex aspect-[4/5] flex-col items-center justify-center gap-0.5 rounded-lg border text-[11px] font-semibold',
-                done && 'border-gold bg-gold text-gold-foreground',
+                done && flame && 'border-gold/60 bg-gold-surface text-gold',
+                done && !flame && 'border-gold bg-gold text-gold-foreground',
                 !done && isNext && 'border-gold/70 border-dashed text-foreground',
                 !done && !isNext && 'bg-muted text-muted-foreground border-transparent',
               )}
             >
-              {done ? (
+              {done && flame ? (
+                <img
+                  src={flame}
+                  alt=""
+                  className={cn('size-7', stamped === day && 'animate-in zoom-in-50 duration-300')}
+                />
+              ) : done ? (
                 <CheckIcon
                   className={cn('size-4', stamped === day && 'animate-in zoom-in-50 duration-300')}
                   strokeWidth={3}

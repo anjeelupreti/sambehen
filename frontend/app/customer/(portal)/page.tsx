@@ -93,7 +93,7 @@ export default async function CustomerOverviewPage() {
         moneyOut={dashboard.totalWithdrawn}
       />
 
-      {checkIn && <CheckInCard initial={checkIn} />}
+      {checkIn && <CheckInCard initial={checkIn} flame={publicAsset('brand/streak/flame.webp')} />}
 
       {spins[0] && <SpinCountdown event={spins[0]} art={publicAsset('brand/mascot/spin.webp')} />}
 
