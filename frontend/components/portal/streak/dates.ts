@@ -41,6 +41,31 @@ export function monthLabel(month: string): string {
 }
 
 /**
+ * The streak lengths still to come that pay something: milestones not yet
+ * reached, then the repeating reward past the last one (the next few).
+ */
+function rewardsAhead(status: CheckInStatus): { days: number; amount: string }[] {
+  const ahead = status.milestones
+    .filter((m) => m.days > status.streakLength && Number(m.amount) > 0)
+    .map((m) => ({ days: m.days, amount: m.amount }));
+  const repeat = status.repeat;
+  if (repeat && Number(repeat.amount) > 0) {
+    const base = status.milestones.reduce((most, m) => Math.max(most, m.days), 0);
+    for (
+      let days = base + repeat.every, found = 0;
+      found < 3 && days <= base + 365;
+      days += repeat.every
+    ) {
+      if (days > status.streakLength) {
+        ahead.push({ days, amount: repeat.amount });
+        found += 1;
+      }
+    }
+  }
+  return ahead.sort((a, b) => a.days - b.days);
+}
+
+/**
  * The day each reward still ahead would land on, if the player checks in
  * every day from now. Today counts as the next day of the streak until
  * they've checked in.
@@ -51,19 +76,17 @@ export function upcomingRewards(
   const daysDone = status.checkedInToday ? status.streakLength - 1 : status.streakLength;
   const start = addDays(status.today, -daysDone);
   const ahead = new Map<string, { days: number; amount: string }>();
-  for (const milestone of status.milestones) {
-    if (milestone.reached || Number(milestone.amount) <= 0) continue;
-    const day = addDays(start, milestone.days - 1);
-    if (day >= status.today) ahead.set(day, { days: milestone.days, amount: milestone.amount });
+  for (const reward of rewardsAhead(status)) {
+    const day = addDays(start, reward.days - 1);
+    if (day >= status.today) ahead.set(day, reward);
   }
   return ahead;
 }
 
 /** The next reward and how many more check-ins it takes. */
 export function nextReward(status: CheckInStatus): { days: number; amount: string } | null {
-  const next = status.milestones.find((m) => !m.reached && Number(m.amount) > 0);
-  if (!next) return null;
-  return { days: next.days - status.streakLength, amount: next.amount };
+  const next = rewardsAhead(status)[0];
+  return next ? { days: next.days - status.streakLength, amount: next.amount } : null;
 }
 
 /** "Fri, Dec 4". */

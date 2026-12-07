@@ -1,7 +1,7 @@
 'use client';
 
-import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
-import { useRouter } from 'next/navigation';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 
 import { checkInToday, type CheckInStatus } from '@/app/customer/(portal)/check-in-actions';
@@ -35,6 +35,15 @@ export function StreakProvider({
   const [status, setStatus] = useState(initial);
   const [pending, setPending] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const params = useSearchParams();
+  const pathname = usePathname();
+
+  // The evening reminder links here with ?streak=1: open the calendar.
+  useEffect(() => {
+    if (params.get('streak') !== '1') return;
+    setCalendarOpen(true);
+    router.replace(pathname, { scroll: false });
+  }, [params, pathname, router]);
 
   const checkIn = useCallback(async () => {
     setPending(true);

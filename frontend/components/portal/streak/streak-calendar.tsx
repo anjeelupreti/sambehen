@@ -64,6 +64,9 @@ export function StreakCalendar() {
   if (status.checkedInToday && monthOf(today) === month) days.add(today);
   const reward = nextReward(status);
   // When each reward still ahead would land, for the list under the calendar.
+  const lastMilestone = status.milestones.reduce((most, m) => Math.max(most, m.days), 0);
+  const repeat = status.repeat && Number(status.repeat.amount) > 0 ? status.repeat : null;
+  const nextRepeat = [...ahead.entries()].find(([, prize]) => prize.days > lastMilestone);
   const landsOn = new Map<number, string>(
     [...ahead.entries()].map(([day, prize]) => [prize.days, shortDate(day)]),
   );
@@ -151,7 +154,7 @@ export function StreakCalendar() {
           })}
         </ol>
 
-        {status.milestones.length > 0 && (
+        {(status.milestones.length > 0 || repeat) && (
           <ul className="mt-5 divide-y rounded-xl border">
             {status.milestones.map((milestone) => (
               <li
@@ -176,6 +179,21 @@ export function StreakCalendar() {
                 </span>
               </li>
             ))}
+            {repeat && (
+              <li className="flex items-center justify-between px-3 py-2.5 text-sm">
+                <span>
+                  {status.milestones.length > 0 ? 'Then every' : 'Every'} {repeat.every}{' '}
+                  {repeat.every === 1 ? 'day' : 'days'}
+                  {nextRepeat && (
+                    <span className="text-muted-foreground">
+                      {' '}
+                      · next {shortDate(nextRepeat[0])}
+                    </span>
+                  )}
+                </span>
+                <span className="text-gold font-semibold">{winAmount(repeat.amount)}</span>
+              </li>
+            )}
           </ul>
         )}
 

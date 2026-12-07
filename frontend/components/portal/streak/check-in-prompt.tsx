@@ -22,9 +22,19 @@ export function CheckInPrompt() {
 
   const today = streak?.status.today;
   const due = Boolean(streak?.status.enabled && !streak.status.checkedInToday);
+  const calendarOpen = Boolean(streak?.calendarOpen);
 
   useEffect(() => {
     if (!due || !today) return;
+    // Arriving on the calendar (from the evening reminder) counts as asked.
+    if (calendarOpen) {
+      try {
+        localStorage.setItem(SEEN_KEY, today);
+      } catch {
+        // Without storage it simply asks on each visit.
+      }
+      return;
+    }
     try {
       if (localStorage.getItem(SEEN_KEY) === today) return;
     } catch {
@@ -39,7 +49,7 @@ export function CheckInPrompt() {
       setOpen(true);
     }, 600);
     return () => clearTimeout(timer);
-  }, [due, today]);
+  }, [due, today, calendarOpen]);
 
   if (!streak) return null;
   const { status, flame, pending, checkIn, setCalendarOpen } = streak;

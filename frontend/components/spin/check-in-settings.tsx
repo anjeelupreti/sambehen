@@ -38,6 +38,10 @@ export function CheckInSettingsCard({ initial }: { initial: CheckInSettings }) {
   const [rows, setRows] = useState<Row[]>(() => toRows(initial));
   const [nextKey, setNextKey] = useState(initial.milestones.length);
   const [problem, setProblem] = useState<string | null>(null);
+  const [repeatOn, setRepeatOn] = useState(Boolean(initial.repeat));
+  const [every, setEvery] = useState(initial.repeat ? String(initial.repeat.every) : '30');
+  const [repeatAmount, setRepeatAmount] = useState(initial.repeat?.amount ?? '');
+  const repeatId = useId();
   const { run, pending, fieldErrors } = useAction(saveCheckInSettings);
 
   const update = (key: number, change: Partial<Row>) =>
@@ -69,8 +73,21 @@ export function CheckInSettingsCard({ initial }: { initial: CheckInSettings }) {
       setProblem('Rewards are amounts like 5 or 2.50.');
       return;
     }
+    const repeatEvery = Number(every);
+    if (repeatOn && (!Number.isInteger(repeatEvery) || repeatEvery < 1 || repeatEvery > 365)) {
+      setProblem('Repeat every 1 to 365 days.');
+      return;
+    }
+    if (repeatOn && !/^\d+(\.\d{1,2})?$/.test(repeatAmount.trim())) {
+      setProblem('The repeating reward is an amount like 10.');
+      return;
+    }
     setProblem(null);
-    const result = await run({ enabled, milestones });
+    const result = await run({
+      enabled,
+      milestones,
+      repeat: repeatOn ? { every: repeatEvery, amount: repeatAmount.trim() } : null,
+    });
     if (result.ok && result.data) setRows(toRows(result.data));
   };
 
@@ -139,6 +156,46 @@ export function CheckInSettingsCard({ initial }: { initial: CheckInSettings }) {
             <PlusIcon className="size-4" />
             Add reward
           </Button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-2 text-sm">
+          <Switch
+            id={repeatId}
+            size="sm"
+            checked={repeatOn}
+            disabled={!enabled}
+            onCheckedChange={setRepeatOn}
+          />
+          <Label htmlFor={repeatId} className="font-normal">
+            {rows.length ? 'Then every' : 'Every'}
+          </Label>
+          <Input
+            aria-label="Repeat every this many days"
+            inputMode="numeric"
+            className="h-8 w-16"
+            value={every}
+            disabled={!enabled || !repeatOn}
+            onChange={(event) => setEvery(event.target.value)}
+          />
+          <span>days</span>
+          <div className="relative">
+            <span className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm">
+              $
+            </span>
+            <Input
+              aria-label="Repeating reward"
+              inputMode="decimal"
+              placeholder="0.00"
+              className="h-8 w-28 pl-6"
+              value={repeatAmount}
+              disabled={!enabled || !repeatOn}
+              onChange={(event) => setRepeatAmount(event.target.value)}
+            />
+          </div>
+          <InfoTip>
+            Keeps a long streak paying after the last reward above: for example every 30 days, $10,
+            for as long as the streak lasts.
+          </InfoTip>
         </div>
 
         {(problem || fieldErrors.milestones) && (

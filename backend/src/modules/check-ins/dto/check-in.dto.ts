@@ -5,6 +5,7 @@ import {
   IsArray,
   IsBoolean,
   IsInt,
+  IsOptional,
   IsString,
   Matches,
   Max,
@@ -25,6 +26,21 @@ export class StreakMilestoneDto {
   @ApiProperty({ type: String, example: '5.00', description: 'Bonus paid on reaching it.' })
   @IsString()
   @Matches(AMOUNT_PATTERN, { message: 'amount must be an amount like 5.00' })
+  amount!: string;
+}
+
+/** After the last milestone: a reward every so many days, for as long as the streak lasts. */
+export class StreakRepeatDto {
+  @ApiProperty({ example: 30, description: 'Every this many days after the last milestone.' })
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(365)
+  every!: number;
+
+  @ApiProperty({ type: String, example: '10.00' })
+  @IsString()
+  @Matches(AMOUNT_PATTERN, { message: 'amount must be an amount like 10.00' })
   amount!: string;
 }
 
@@ -59,6 +75,9 @@ export class CheckInStatusDto {
   })
   milestones!: PlayerMilestoneDto[];
 
+  @ApiProperty({ type: StreakRepeatDto, nullable: true })
+  repeat!: StreakRepeatDto | null;
+
   @ApiProperty({
     type: String,
     nullable: true,
@@ -89,4 +108,10 @@ export class CheckInSettingsDto {
   @ValidateNested({ each: true })
   @Type(() => StreakMilestoneDto)
   milestones!: StreakMilestoneDto[];
+
+  @ApiProperty({ type: StreakRepeatDto, nullable: true, required: false })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => StreakRepeatDto)
+  repeat?: StreakRepeatDto | null;
 }

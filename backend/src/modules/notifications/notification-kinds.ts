@@ -17,6 +17,7 @@ export enum PlayerNotificationKind {
   ACCOUNT_APPROVED = 'account_approved',
   BIG_WIN = 'big_win',
   CHECK_IN_REWARD = 'check_in_reward',
+  STREAK_REMINDER = 'streak_reminder',
 }
 
 export type NotificationRealm = 'team' | 'customer';

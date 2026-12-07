@@ -4358,6 +4358,15 @@ export interface components {
       /** @description Already reached in the current streak. */
       reached: boolean;
     };
+    StreakRepeatDto: {
+      /**
+       * @description Every this many days after the last milestone.
+       * @example 30
+       */
+      every: number;
+      /** @example 10.00 */
+      amount: string;
+    };
     CheckInStatusDto: {
       /** @description Off when the master has switched daily check-in off. */
       enabled: boolean;
@@ -4376,6 +4385,7 @@ export interface components {
       longestStreak: number;
       /** @description Rewards by streak length, shortest first. */
       milestones: components['schemas']['PlayerMilestoneDto'][];
+      repeat: components['schemas']['StreakRepeatDto'] | null;
       /** @description The bonus this check-in just paid, on the check-in response only. */
       rewarded: string | null;
     };
@@ -4402,6 +4412,7 @@ export interface components {
     CheckInSettingsDto: {
       enabled: boolean;
       milestones: components['schemas']['StreakMilestoneDto'][];
+      repeat?: components['schemas']['StreakRepeatDto'] | null;
     };
   };
   responses: never;

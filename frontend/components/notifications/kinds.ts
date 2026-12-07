@@ -5,6 +5,7 @@ import {
   CheckCircle2Icon,
   ClockIcon,
   CrownIcon,
+  FlameIcon,
   GiftIcon,
   MegaphoneIcon,
   MessageSquareIcon,
@@ -60,6 +61,12 @@ export const KINDS: Record<NotificationRealm, KindInfo[]> = {
     { kind: 'referral_bonus', label: 'Invite bonuses', icon: GiftIcon },
     { kind: 'big_win', label: 'Your big wins', icon: TrophyIcon },
     { kind: 'check_in_reward', label: 'Check-in rewards', icon: CalendarCheckIcon },
+    {
+      kind: 'streak_reminder',
+      label: 'Streak reminders',
+      icon: FlameIcon,
+      info: 'An evening nudge when you haven’t checked in and your streak would end at midnight.',
+    },
     { kind: 'account_approved', label: 'Account approved', icon: CheckCircle2Icon, hidden: true },
   ],
 };
