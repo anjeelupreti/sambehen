@@ -41,15 +41,13 @@ export function monthLabel(month: string): string {
 }
 
 /**
- * The streak lengths still to come that pay something: milestones not yet
- * reached, then the repeating reward past the last one (the next few).
+ * The streak goals still to come: set goals not yet reached, then the
+ * repeating goal past the last one (the next few).
  */
-function rewardsAhead(status: CheckInStatus): { days: number; amount: string }[] {
-  const ahead = status.milestones
-    .filter((m) => m.days > status.streakLength && Number(m.amount) > 0)
-    .map((m) => ({ days: m.days, amount: m.amount }));
+function goalsAhead(status: CheckInStatus): number[] {
+  const ahead = status.milestones.map((m) => m.days).filter((days) => days > status.streakLength);
   const repeat = status.repeat;
-  if (repeat && Number(repeat.amount) > 0) {
+  if (repeat) {
     const base = status.milestones.reduce((most, m) => Math.max(most, m.days), 0);
     for (
       let days = base + repeat.every, found = 0;
@@ -57,36 +55,34 @@ function rewardsAhead(status: CheckInStatus): { days: number; amount: string }[]
       days += repeat.every
     ) {
       if (days > status.streakLength) {
-        ahead.push({ days, amount: repeat.amount });
+        ahead.push(days);
         found += 1;
       }
     }
   }
-  return ahead.sort((a, b) => a.days - b.days);
+  return ahead.sort((a, b) => a - b);
 }
 
 /**
- * The day each reward still ahead would land on, if the player checks in
- * every day from now. Today counts as the next day of the streak until
- * they've checked in.
+ * The day each goal still ahead would land on, if the player checks in
+ * every day from now, keyed by day with the goal's length. Today counts as
+ * the next day of the streak until they've checked in.
  */
-export function upcomingRewards(
-  status: CheckInStatus,
-): Map<string, { days: number; amount: string }> {
+export function upcomingGoals(status: CheckInStatus): Map<string, number> {
   const daysDone = status.checkedInToday ? status.streakLength - 1 : status.streakLength;
   const start = addDays(status.today, -daysDone);
-  const ahead = new Map<string, { days: number; amount: string }>();
-  for (const reward of rewardsAhead(status)) {
-    const day = addDays(start, reward.days - 1);
-    if (day >= status.today) ahead.set(day, reward);
+  const ahead = new Map<string, number>();
+  for (const goal of goalsAhead(status)) {
+    const day = addDays(start, goal - 1);
+    if (day >= status.today) ahead.set(day, goal);
   }
   return ahead;
 }
 
-/** The next reward and how many more check-ins it takes. */
-export function nextReward(status: CheckInStatus): { days: number; amount: string } | null {
-  const next = rewardsAhead(status)[0];
-  return next ? { days: next.days - status.streakLength, amount: next.amount } : null;
+/** The next goal and how many more check-ins it takes. */
+export function nextGoal(status: CheckInStatus): { goal: number; checkIns: number } | null {
+  const goal = goalsAhead(status)[0];
+  return goal ? { goal, checkIns: goal - status.streakLength } : null;
 }
 
 /** "Fri, Dec 4". */

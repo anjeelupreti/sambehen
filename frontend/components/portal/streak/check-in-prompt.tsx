@@ -4,8 +4,7 @@ import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { winAmount } from '../night/format';
-import { nextReward } from './dates';
+import { nextGoal } from './dates';
 import { Flame } from './flame';
 import { useStreak } from './streak-provider';
 
@@ -18,7 +17,7 @@ const SEEN_KEY = 'howdi:check-in-prompt';
 export function CheckInPrompt() {
   const streak = useStreak();
   const [open, setOpen] = useState(false);
-  const [done, setDone] = useState<{ length: number; rewarded: string | null } | null>(null);
+  const [done, setDone] = useState<{ length: number; goalReached: boolean } | null>(null);
 
   const today = streak?.status.today;
   const due = Boolean(streak?.status.enabled && !streak.status.checkedInToday);
@@ -53,7 +52,7 @@ export function CheckInPrompt() {
 
   if (!streak) return null;
   const { status, flame, pending, checkIn, setCalendarOpen } = streak;
-  const reward = nextReward(status);
+  const next = nextGoal(status);
 
   const close = () => {
     setOpen(false);
@@ -75,9 +74,7 @@ export function CheckInPrompt() {
           <>
             <DialogTitle className="font-slab mt-3 text-xl">{done.length}-day streak!</DialogTitle>
             <DialogDescription className="mt-2 text-sm">
-              {done.rewarded
-                ? `${winAmount(done.rewarded)} bonus added to your account.`
-                : 'See you tomorrow.'}
+              {done.goalReached ? 'Streak goal reached. Keep it going.' : 'See you tomorrow.'}
             </DialogDescription>
             <div className="mt-6 grid gap-2">
               <Button onClick={close}>Nice</Button>
@@ -100,10 +97,10 @@ export function CheckInPrompt() {
                 : 'Start a streak'}
             </DialogTitle>
             <DialogDescription className="mt-2 text-sm">
-              {reward
-                ? reward.days <= 1
-                  ? `This check-in earns a ${winAmount(reward.amount)} bonus.`
-                  : `${reward.days} check-ins to a ${winAmount(reward.amount)} bonus.`
+              {next
+                ? next.checkIns <= 1
+                  ? `Today’s check-in hits your ${next.goal}-day goal.`
+                  : `${next.checkIns} check-ins to your ${next.goal}-day goal.`
                 : 'Check in once a day to build it up.'}
             </DialogDescription>
             <div className="mt-6 grid gap-2">
@@ -111,7 +108,8 @@ export function CheckInPrompt() {
                 disabled={pending}
                 onClick={async () => {
                   const result = await checkIn();
-                  if (result) setDone({ length: result.streakLength, rewarded: result.rewarded });
+                  if (result)
+                    setDone({ length: result.streakLength, goalReached: result.goalReached });
                 }}
               >
                 {pending ? 'Checking in…' : 'Check in'}

@@ -4,7 +4,6 @@ import { useActionState } from 'react';
 import Link from 'next/link';
 
 import { FormAlert, PasswordField, SubmitButton, TextField } from '@/components/auth/fields';
-import { formatMoney } from '@/lib/money';
 import { registerPlayer, type RegisterState } from './actions';
 import type { Invite } from './page';
 
@@ -44,16 +43,9 @@ export function RegisterForm({ invite }: { invite: Invite | null }) {
           {invite.isValid ? (
             <>
               <p className="font-semibold">You’re invited</p>
-              {Number(invite.refereeBonus) > 0 ? (
-                <p className="text-lp-dim mt-0.5">
-                  Get a {formatMoney(invite.refereeBonus)} bonus
-                  {Number(invite.minQualifyingDebit) > 0
-                    ? ` once you’ve deposited ${formatMoney(invite.minQualifyingDebit)}.`
-                    : ' after your first deposit.'}
-                </p>
-              ) : (
-                <p className="text-lp-dim mt-0.5">Your friend gets the credit when you join.</p>
-              )}
+              <p className="text-lp-dim mt-0.5">
+                A friend invited you to Howdi. Sign up to join them.
+              </p>
             </>
           ) : (
             <p className="text-lp-dim">This invite link has expired. You can still sign up.</p>

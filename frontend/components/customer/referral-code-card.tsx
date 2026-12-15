@@ -6,8 +6,7 @@ import { CheckIcon, CopyIcon, Share2Icon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
-import { winAmount } from '@/components/portal/night/format';
-import { formatCount, formatMoney } from '@/lib/money';
+import { formatCount } from '@/lib/money';
 import type { components } from '@/lib/api-schema';
 
 type MyReferral = components['schemas']['MyReferralDto'];
@@ -16,7 +15,7 @@ type MyReferral = components['schemas']['MyReferralDto'];
 const nextGoal = (referred: number) => (referred < 1 ? 1 : (Math.floor(referred / 5) + 1) * 5);
 
 /**
- * Inviting friends, led by what each one is worth. Sharing uses the
+ * Inviting friends: how many have joined and the link to share. Sharing uses the
  * phone's share sheet where there is one, and copies the link otherwise.
  * Codes are issued by staff, so a player without one is told where to get it.
  */
@@ -40,12 +39,12 @@ export function ReferralCodeCard({
     }
   };
 
-  const share = async (link: string, bonus: string | null) => {
+  const share = async (link: string) => {
     if (navigator.share) {
       try {
         await navigator.share({
           title: 'Join me on Howdi',
-          text: bonus ? `Join with my invite. We both get rewarded.` : 'Join me on Howdi.',
+          text: 'Join me on Howdi.',
           url: link,
         });
         return;
@@ -70,8 +69,6 @@ export function ReferralCodeCard({
   const referred = referral.totalReferred;
   const goal = nextGoal(referred);
   const percent = Math.round((referred / goal) * 100);
-  const bonus =
-    referral.referrerBonus && Number(referral.referrerBonus) > 0 ? referral.referrerBonus : null;
 
   return (
     <section
@@ -91,33 +88,17 @@ export function ReferralCodeCard({
           id="invite-title"
           className="font-slab text-[13px] tracking-[0.14em] text-gold uppercase"
         >
-          {bonus ? '★ Reward ★' : 'Invite friends'}
+          ★ Invite friends ★
         </h2>
-        {bonus ? (
-          <p className="mt-2 leading-tight">
-            <span className="font-slab block text-5xl">{winAmount(bonus)}</span>
-            <span className="text-muted-foreground mt-1 block text-sm">
-              for every friend who joins with your invite
-            </span>
-          </p>
-        ) : (
-          <p className="mt-1 text-xl font-bold">Bring your crew</p>
-        )}
+        <p className="font-slab mt-2 text-3xl leading-tight">Bring your crew</p>
+        <p className="text-muted-foreground mt-1 text-sm">Share your link and play together.</p>
       </div>
 
       <div className="relative mt-5">
-        <div className="flex items-baseline justify-between text-sm">
-          <span>
-            <span className="font-bold tabular-nums">{formatCount(referred)}</span>
-            <span className="text-muted-foreground"> of {formatCount(goal)} joined</span>
-          </span>
-          <span className="text-muted-foreground text-xs">
-            Earned{' '}
-            <span className="text-foreground font-semibold">
-              {formatMoney(referral.totalEarned)}
-            </span>
-          </span>
-        </div>
+        <p className="text-sm">
+          <span className="font-bold tabular-nums">{formatCount(referred)}</span>
+          <span className="text-muted-foreground"> of {formatCount(goal)} friends joined</span>
+        </p>
         <div
           className="bg-muted mt-2 h-2 overflow-hidden rounded-full"
           role="progressbar"
@@ -132,11 +113,7 @@ export function ReferralCodeCard({
 
       {referral.referralLink && (
         <div className="relative mt-5 flex gap-2">
-          <Button
-            type="button"
-            className="flex-1"
-            onClick={() => share(referral.referralLink!, bonus)}
-          >
+          <Button type="button" className="flex-1" onClick={() => share(referral.referralLink!)}>
             <Share2Icon className="size-4" />
             Share invite
           </Button>

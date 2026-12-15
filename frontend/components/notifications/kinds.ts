@@ -58,9 +58,9 @@ export const KINDS: Record<NotificationRealm, KindInfo[]> = {
     { kind: 'visit_recorded', label: 'Visits recorded', icon: ReceiptIcon },
     { kind: 'vip_tier', label: 'VIP tiers', icon: CrownIcon },
     { kind: 'milestone', label: 'Milestones', icon: CakeIcon },
-    { kind: 'referral_bonus', label: 'Invite bonuses', icon: GiftIcon },
+    { kind: 'referral_bonus', label: 'Friends joining', icon: GiftIcon },
     { kind: 'big_win', label: 'Your big wins', icon: TrophyIcon },
-    { kind: 'check_in_reward', label: 'Check-in rewards', icon: CalendarCheckIcon },
+    { kind: 'check_in_reward', label: 'Streak goals', icon: CalendarCheckIcon },
     {
       kind: 'streak_reminder',
       label: 'Streak reminders',

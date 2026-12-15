@@ -4,7 +4,6 @@
 import { useEffect, useState } from 'react';
 
 import type { components } from '@/lib/api-schema';
-import { winAmount } from './night/format';
 
 type MySpinEvent = components['schemas']['MySpinEventDto'];
 
@@ -44,7 +43,6 @@ export function SpinCountdown({ event, art }: { event: MySpinEvent; art: string 
 
   const live = event.status === 'live' || (now !== null && now >= target);
   const left = parts(target - (now ?? target));
-  const prize = event.prizePool && Number(event.prizePool) > 0 ? winAmount(event.prizePool) : null;
 
   return (
     <section
@@ -67,18 +65,8 @@ export function SpinCountdown({ event, art }: { event: MySpinEvent; art: string 
             {event.name}
           </h2>
         </div>
-        {(prize || event.prizeDescription) && (
-          <p className="text-muted-foreground mt-3 pr-28 text-sm">
-            {prize && (
-              <span className="font-slab text-foreground text-3xl">
-                {prize}
-                <span className="text-muted-foreground ml-1.5 font-lp text-sm font-medium">
-                  prize pool
-                </span>
-              </span>
-            )}
-            {!prize && event.prizeDescription}
-          </p>
+        {event.prizeDescription && (
+          <p className="text-muted-foreground mt-3 pr-28 text-sm">{event.prizeDescription}</p>
         )}
         {!live && now !== null && (
           <div className="mt-4 flex gap-2" role="timer" aria-label="Time until the draw">

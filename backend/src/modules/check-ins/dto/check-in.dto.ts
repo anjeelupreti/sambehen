@@ -6,42 +6,32 @@ import {
   IsBoolean,
   IsInt,
   IsOptional,
-  IsString,
-  Matches,
   Max,
   Min,
   ValidateNested,
 } from 'class-validator';
 
-const AMOUNT_PATTERN = /^\d{1,16}(\.\d{1,2})?$/;
-
+/**
+ * A streak goal: a length worth celebrating. Goals carry no money; the
+ * operator decides any reward themselves, outside the app.
+ */
 export class StreakMilestoneDto {
-  @ApiProperty({ example: 7, description: 'Days in a row that earn this reward.' })
+  @ApiProperty({ example: 7, description: 'Days in a row that reach this goal.' })
   @Type(() => Number)
   @IsInt()
   @Min(1)
   @Max(365)
   days!: number;
-
-  @ApiProperty({ type: String, example: '5.00', description: 'Bonus paid on reaching it.' })
-  @IsString()
-  @Matches(AMOUNT_PATTERN, { message: 'amount must be an amount like 5.00' })
-  amount!: string;
 }
 
-/** After the last milestone: a reward every so many days, for as long as the streak lasts. */
+/** After the last goal: another goal every so many days, for as long as the streak lasts. */
 export class StreakRepeatDto {
-  @ApiProperty({ example: 30, description: 'Every this many days after the last milestone.' })
+  @ApiProperty({ example: 30, description: 'Every this many days after the last goal.' })
   @Type(() => Number)
   @IsInt()
   @Min(1)
   @Max(365)
   every!: number;
-
-  @ApiProperty({ type: String, example: '10.00' })
-  @IsString()
-  @Matches(AMOUNT_PATTERN, { message: 'amount must be an amount like 10.00' })
-  amount!: string;
 }
 
 export class PlayerMilestoneDto extends StreakMilestoneDto {
@@ -71,19 +61,15 @@ export class CheckInStatusDto {
 
   @ApiProperty({
     type: [PlayerMilestoneDto],
-    description: 'Rewards by streak length, shortest first.',
+    description: 'Streak goals, shortest first.',
   })
   milestones!: PlayerMilestoneDto[];
 
   @ApiProperty({ type: StreakRepeatDto, nullable: true })
   repeat!: StreakRepeatDto | null;
 
-  @ApiProperty({
-    type: String,
-    nullable: true,
-    description: 'The bonus this check-in just paid, on the check-in response only.',
-  })
-  rewarded!: string | null;
+  @ApiProperty({ description: 'This check-in reached a streak goal (check-in response only).' })
+  goalReached!: boolean;
 }
 
 export class CheckInCalendarDto {
@@ -93,8 +79,8 @@ export class CheckInCalendarDto {
   @ApiProperty({ type: [String], description: 'Days checked in that month (YYYY-MM-DD).' })
   days!: string[];
 
-  @ApiProperty({ type: [String], description: 'Days a streak reward was paid that month.' })
-  rewardDays!: string[];
+  @ApiProperty({ type: [String], description: 'Days a streak goal was reached that month.' })
+  goalDays!: string[];
 }
 
 export class CheckInSettingsDto {

@@ -4346,26 +4346,19 @@ export interface components {
     };
     PlayerMilestoneDto: {
       /**
-       * @description Days in a row that earn this reward.
+       * @description Days in a row that reach this goal.
        * @example 7
        */
       days: number;
-      /**
-       * @description Bonus paid on reaching it.
-       * @example 5.00
-       */
-      amount: string;
       /** @description Already reached in the current streak. */
       reached: boolean;
     };
     StreakRepeatDto: {
       /**
-       * @description Every this many days after the last milestone.
+       * @description Every this many days after the last goal.
        * @example 30
        */
       every: number;
-      /** @example 10.00 */
-      amount: string;
     };
     CheckInStatusDto: {
       /** @description Off when the master has switched daily check-in off. */
@@ -4383,31 +4376,26 @@ export interface components {
       streakLength: number;
       /** @example 30 */
       longestStreak: number;
-      /** @description Rewards by streak length, shortest first. */
+      /** @description Streak goals, shortest first. */
       milestones: components['schemas']['PlayerMilestoneDto'][];
       repeat: components['schemas']['StreakRepeatDto'] | null;
-      /** @description The bonus this check-in just paid, on the check-in response only. */
-      rewarded: string | null;
+      /** @description This check-in reached a streak goal (check-in response only). */
+      goalReached: boolean;
     };
     CheckInCalendarDto: {
       /** @example 2026-12 */
       month: string;
       /** @description Days checked in that month (YYYY-MM-DD). */
       days: string[];
-      /** @description Days a streak reward was paid that month. */
-      rewardDays: string[];
+      /** @description Days a streak goal was reached that month. */
+      goalDays: string[];
     };
     StreakMilestoneDto: {
       /**
-       * @description Days in a row that earn this reward.
+       * @description Days in a row that reach this goal.
        * @example 7
        */
       days: number;
-      /**
-       * @description Bonus paid on reaching it.
-       * @example 5.00
-       */
-      amount: string;
     };
     CheckInSettingsDto: {
       enabled: boolean;

@@ -54,13 +54,11 @@ export function StreakProvider({
         return null;
       }
       setStatus(result);
-      // A reward lands in the bonus balance shown on Home.
-      if (result.rewarded) router.refresh();
       return result;
     } finally {
       setPending(false);
     }
-  }, [router]);
+  }, []);
 
   return (
     <StreakContext.Provider

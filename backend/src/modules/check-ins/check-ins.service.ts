@@ -2,25 +2,16 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { ConfigService } from '@nestjs/config';
 import { and, desc, eq, max, sql } from 'drizzle-orm';
-import { AuthRealm, BonusDirection, CustomerStatus } from '@common/constants/app.constants';
+import { AuthRealm, CustomerStatus } from '@common/constants/app.constants';
 import { ErrorCode } from '@common/constants/error-codes';
 import { BusinessException, ValidationException } from '@common/exceptions/business.exception';
 import { ICurrentStaff } from '@common/interfaces/auth.interface';
-import { Money } from '@common/utils/money.util';
 import { DRIZZLE_PROVIDER, DrizzleDB } from '@database/database.provider';
 import { appSettings, checkIns } from '@database/schema/check-ins.schema';
-import { customers } from '@database/schema/customers.schema';
-import { bonusLedger } from '@database/schema/referrals.schema';
 import { PlayerNotificationKind } from '@modules/notifications/notification-kinds';
 import { NotificationsService } from '@modules/notifications/notifications.service';
 import { AuditService } from '@shared/audit/audit.service';
-import {
-  CheckInCalendarDto,
-  CheckInSettingsDto,
-  CheckInStatusDto,
-  StreakMilestoneDto,
-  StreakRepeatDto,
-} from './dto/check-in.dto';
+import { CheckInCalendarDto, CheckInSettingsDto, CheckInStatusDto } from './dto/check-in.dto';
 
 const SETTINGS_KEY = 'check_in';
 const DEFAULT_SETTINGS: CheckInSettingsDto = { enabled: true, milestones: [], repeat: null };
@@ -28,22 +19,16 @@ const DEFAULT_SETTINGS: CheckInSettingsDto = { enabled: true, milestones: [], re
 /** The hour (business time) the evening reminder goes out, unless STREAK_REMINDER_HOUR says otherwise. */
 const REMINDER_HOUR = Number(process.env.STREAK_REMINDER_HOUR ?? 19);
 
-const dollars = (value: string) =>
-  new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: Number.isInteger(Number(value)) ? 0 : 2,
-  }).format(Number(value));
-
 /**
  * The daily check-in streak. One check-in a day; the streak is the run of
- * consecutive days, and a missed day ends it. The master sets reward
- * milestones by streak length (3 days: $2, 7 days: $5, …), each paid once
- * per streak, into the bonus balance.
+ * consecutive days, and a missed day ends it. The master sets streak goals
+ * (3, 7, 14 days…) that players see ahead and celebrate on reaching. Goals
+ * carry no money: the app never promises a reward the operator might not
+ * give.
  *
  * "Today" is the business's day (BUSINESS_TIMEZONE), so the streak rolls
  * over at the players' midnight. One row per player per day, unique, so a
- * double tap or a second tab can't check in, or pay out, twice.
+ * double tap or a second tab counts once.
  */
 @Injectable()
 export class CheckInsService {
@@ -67,32 +52,29 @@ export class CheckInsService {
       .from(appSettings)
       .where(eq(appSettings.key, SETTINGS_KEY))
       .limit(1);
-    const saved = (row?.value ?? {}) as Partial<CheckInSettingsDto> & { rewardAmount?: string };
-    // Settings saved before milestones had a single day-7 bonus.
+    // Older settings carried money amounts; only the lengths are kept.
+    const saved = (row?.value ?? {}) as {
+      enabled?: boolean;
+      milestones?: { days: number }[];
+      repeat?: { every: number } | null;
+      rewardAmount?: string;
+    };
     const milestones =
-      saved.milestones ??
-      (saved.rewardAmount && Money.isPositive(saved.rewardAmount)
-        ? [{ days: 7, amount: saved.rewardAmount }]
-        : DEFAULT_SETTINGS.milestones);
+      saved.milestones ?? (saved.rewardAmount ? [{ days: 7 }] : DEFAULT_SETTINGS.milestones);
     return {
       enabled: saved.enabled ?? DEFAULT_SETTINGS.enabled,
-      milestones: [...milestones].sort((a, b) => a.days - b.days),
-      repeat: saved.repeat ?? null,
+      milestones: milestones.map(({ days }) => ({ days })).sort((a, b) => a.days - b.days),
+      repeat: saved.repeat ? { every: saved.repeat.every } : null,
     };
   }
 
-  /**
-   * What reaching this streak length pays, if anything: its milestone, or
-   * past the last milestone, the repeating reward when the count lands on it.
-   */
-  rewardFor(streakLength: number, settings: CheckInSettingsDto): string | null {
-    const milestone = settings.milestones.find((entry) => entry.days === streakLength);
-    if (milestone) return Money.isPositive(milestone.amount) ? milestone.amount : null;
-    const repeat = settings.repeat;
-    if (!repeat || !Money.isPositive(repeat.amount)) return null;
+  /** Whether reaching this streak length is a goal: a set one, or a repeat past the last. */
+  isGoal(streakLength: number, settings: CheckInSettingsDto): boolean {
+    if (settings.milestones.some((entry) => entry.days === streakLength)) return true;
+    if (!settings.repeat) return false;
     const base = settings.milestones.reduce((most, entry) => Math.max(most, entry.days), 0);
     const past = streakLength - base;
-    return past > 0 && past % repeat.every === 0 ? repeat.amount : null;
+    return past > 0 && past % settings.repeat.every === 0;
   }
 
   async saveSettings(actor: ICurrentStaff, dto: CheckInSettingsDto): Promise<CheckInSettingsDto> {
@@ -102,24 +84,15 @@ export class CheckInsService {
         {
           field: 'milestones',
           constraint: 'unique',
-          message: 'Each streak length can have one reward.',
+          message: 'Each streak length can be a goal once.',
         },
       ]);
     }
     const before = await this.settings();
-    const repeat: StreakRepeatDto | null =
-      dto.repeat && Money.isPositive(dto.repeat.amount)
-        ? { every: dto.repeat.every, amount: Money.normalise(dto.repeat.amount) }
-        : null;
     const value: CheckInSettingsDto = {
       enabled: dto.enabled,
-      repeat,
-      milestones: dto.milestones
-        .map((milestone: StreakMilestoneDto) => ({
-          days: milestone.days,
-          amount: Money.normalise(milestone.amount),
-        }))
-        .sort((a, b) => a.days - b.days),
+      repeat: dto.repeat ? { every: dto.repeat.every } : null,
+      milestones: dto.milestones.map(({ days }) => ({ days })).sort((a, b) => a.days - b.days),
     };
     await this.db
       .insert(appSettings)
@@ -176,7 +149,7 @@ export class CheckInsService {
         reached: streakLength >= milestone.days,
       })),
       repeat: settings.repeat ?? null,
-      rewarded: null,
+      goalReached: false,
     };
   }
 
@@ -189,48 +162,26 @@ export class CheckInsService {
     if (before.checkedInToday) return before;
 
     const streakLength = before.streakLength + 1;
-    const reward = this.rewardFor(streakLength, settings);
+    const inserted = await this.db
+      .insert(checkIns)
+      .values({ customerId, day: this.today() as unknown as string, streakLength })
+      .onConflictDoNothing()
+      .returning({ id: checkIns.id });
+    // Another tab got there first; it did any celebrating.
+    const goalReached = inserted.length > 0 && this.isGoal(streakLength, settings);
 
-    const paid = await this.db.transaction(async (tx) => {
-      const inserted = await tx
-        .insert(checkIns)
-        .values({
-          customerId,
-          day: this.today() as unknown as string,
-          streakLength,
-          rewardAmount: reward,
-        })
-        .onConflictDoNothing()
-        .returning({ id: checkIns.id });
-      // Another tab got there first; it did any paying.
-      if (inserted.length === 0 || !reward) return null;
-
-      await tx.insert(bonusLedger).values({
-        customerId,
-        direction: BonusDirection.CREDIT,
-        amount: reward,
-        reason: 'check_in_streak',
-        note: `${streakLength}-day check-in streak`,
-      });
-      await tx
-        .update(customers)
-        .set({ bonusBalance: sql`${customers.bonusBalance} + ${reward}` })
-        .where(eq(customers.id, customerId));
-      return reward;
-    });
-
-    if (paid) {
+    if (goalReached) {
       await this.notifications.notify({
         realm: 'customer',
         recipientIds: [customerId],
         kind: PlayerNotificationKind.CHECK_IN_REWARD,
         title: `${streakLength}-day streak!`,
-        body: `${dollars(paid)} bonus added.`,
-        link: '/customer',
+        body: 'You hit a streak goal. Keep it going.',
+        link: '/customer?streak=1',
       });
     }
 
-    return { ...(await this.status(customerId)), rewarded: paid };
+    return { ...(await this.status(customerId)), goalReached };
   }
 
   /** The days checked in during one month, for the streak calendar. */
@@ -242,7 +193,7 @@ export class CheckInsService {
     }
     const start = `${month}-01`;
     const rows = await this.db
-      .select({ day: sql<string>`${checkIns.day}::text`, reward: checkIns.rewardAmount })
+      .select({ day: sql<string>`${checkIns.day}::text`, length: checkIns.streakLength })
       .from(checkIns)
       .where(
         and(
@@ -252,10 +203,11 @@ export class CheckInsService {
         ),
       )
       .orderBy(checkIns.day);
+    const settings = await this.settings();
     return {
       month,
       days: rows.map((row) => row.day),
-      rewardDays: rows.filter((row) => row.reward !== null).map((row) => row.day),
+      goalDays: rows.filter((row) => this.isGoal(row.length, settings)).map((row) => row.day),
     };
   }
 
@@ -302,14 +254,14 @@ export class CheckInsService {
 
       for (const row of due) {
         const length = Number(row.streak_length);
-        const reward = this.rewardFor(length + 1, settings);
+        const goal = this.isGoal(length + 1, settings);
         await this.notifications.notify({
           realm: 'customer',
           recipientIds: [row.customer_id],
           kind: PlayerNotificationKind.STREAK_REMINDER,
           title: `Your ${length}-day streak ends at midnight`,
-          body: reward
-            ? `Check in now to keep it and get your ${dollars(reward)} bonus.`
+          body: goal
+            ? `Check in now to hit your ${length + 1}-day goal.`
             : 'Check in now to keep it going.',
           link: '/customer?streak=1',
           data: { day: today, tag: 'streak-reminder' },

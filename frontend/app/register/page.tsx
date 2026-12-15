@@ -13,7 +13,6 @@ const API_PREFIX = process.env.API_PREFIX ?? '/api/v1';
 
 export interface Invite {
   code: string;
-  refereeBonus: string;
   minQualifyingDebit: string;
   isValid: boolean;
 }

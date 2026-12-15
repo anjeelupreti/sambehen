@@ -1,21 +1,20 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, GiftIcon } from 'lucide-react';
+import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, TrophyIcon } from 'lucide-react';
 
 import { loadCheckInMonth } from '@/app/customer/(portal)/check-in-actions';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
-import { winAmount } from '../night/format';
 import {
   monthGrid,
   monthLabel,
   monthOf,
-  nextReward,
+  nextGoal,
   shiftMonth,
   shortDate,
-  upcomingRewards,
+  upcomingGoals,
 } from './dates';
 import { Flame } from './flame';
 import { useStreak } from './streak-provider';
@@ -24,7 +23,7 @@ const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
 /**
  * The streak at full size: the count, the best run, the month with every
- * day checked in, and the rewards still ahead on the days they'd land.
+ * day checked in, and the streak goals still ahead on the days they'd land.
  */
 export function StreakCalendar() {
   const streak = useStreak();
@@ -53,8 +52,7 @@ export function StreakCalendar() {
   }, [open, month, checkedInToday]);
 
   const ahead = useMemo(
-    () =>
-      streak ? upcomingRewards(streak.status) : new Map<string, { days: number; amount: string }>(),
+    () => (streak ? upcomingGoals(streak.status) : new Map<string, number>()),
     [streak],
   );
 
@@ -62,13 +60,13 @@ export function StreakCalendar() {
   const { status, flame, pending, checkIn, setCalendarOpen } = streak;
   const days = new Set(checked.get(month) ?? []);
   if (status.checkedInToday && monthOf(today) === month) days.add(today);
-  const reward = nextReward(status);
-  // When each reward still ahead would land, for the list under the calendar.
+  const next = nextGoal(status);
+  // When each goal still ahead would land, for the list under the calendar.
   const lastMilestone = status.milestones.reduce((most, m) => Math.max(most, m.days), 0);
-  const repeat = status.repeat && Number(status.repeat.amount) > 0 ? status.repeat : null;
-  const nextRepeat = [...ahead.entries()].find(([, prize]) => prize.days > lastMilestone);
+  const repeat = status.repeat;
+  const nextRepeat = [...ahead.entries()].find(([, goal]) => goal > lastMilestone);
   const landsOn = new Map<number, string>(
-    [...ahead.entries()].map(([day, prize]) => [prize.days, shortDate(day)]),
+    [...ahead.entries()].map(([day, goal]) => [goal, shortDate(day)]),
   );
   const earliest = shiftMonth(monthOf(today), -11);
 
@@ -83,13 +81,13 @@ export function StreakCalendar() {
             </DialogTitle>
             <DialogDescription className="mt-1 text-sm">
               Best {status.longestStreak} {status.longestStreak === 1 ? 'day' : 'days'}
-              {reward && (
+              {next && (
                 <>
                   {' · '}
-                  <span className="text-gold">{winAmount(reward.amount)}</span>{' '}
-                  {reward.days <= 1 && !status.checkedInToday
+                  <span className="text-gold">{next.goal}-day goal</span>{' '}
+                  {next.checkIns <= 1 && !status.checkedInToday
                     ? 'today'
-                    : `in ${reward.days} ${reward.days === 1 ? 'day' : 'days'}`}
+                    : `in ${next.checkIns} ${next.checkIns === 1 ? 'day' : 'days'}`}
                 </>
               )}
             </DialogDescription>
@@ -130,8 +128,8 @@ export function StreakCalendar() {
             if (!day) return <li key={`blank-${index}`} aria-hidden />;
             const done = days.has(day);
             const isToday = day === today;
-            const prize = ahead.get(day);
-            const label = `${day}${done ? ', checked in' : ''}${prize ? `, ${winAmount(prize.amount)} reward` : ''}`;
+            const goal = ahead.get(day);
+            const label = `${day}${done ? ', checked in' : ''}${goal ? `, ${goal}-day goal` : ''}`;
             return (
               <li key={day} aria-label={label} className="flex justify-center">
                 <span
@@ -142,8 +140,8 @@ export function StreakCalendar() {
                   )}
                 >
                   {done ? <Flame art={flame} className="size-6" /> : Number(day.slice(8))}
-                  {prize && !done && (
-                    <GiftIcon
+                  {goal && !done && (
+                    <TrophyIcon
                       aria-hidden
                       className="text-gold/80 absolute top-0.5 right-0.5 size-3"
                     />
@@ -162,21 +160,16 @@ export function StreakCalendar() {
                 className="flex items-center justify-between px-3 py-2.5 text-sm"
               >
                 <span className={milestone.reached ? 'text-muted-foreground' : ''}>
-                  {milestone.days}-day streak
+                  {milestone.days}-day goal
                   {landsOn.get(milestone.days) && (
                     <span className="text-muted-foreground"> · {landsOn.get(milestone.days)}</span>
                   )}
                 </span>
-                <span className="flex items-center gap-1.5 font-semibold">
-                  {Number(milestone.amount) > 0 ? (
-                    <span className={milestone.reached ? 'text-muted-foreground' : 'text-gold'}>
-                      {winAmount(milestone.amount)}
-                    </span>
-                  ) : null}
-                  {milestone.reached && (
-                    <CheckIcon className="text-gold size-4" aria-label="Reached" />
-                  )}
-                </span>
+                {milestone.reached ? (
+                  <CheckIcon className="text-gold size-4" aria-label="Reached" />
+                ) : (
+                  <TrophyIcon className="text-gold/70 size-4" aria-hidden />
+                )}
               </li>
             ))}
             {repeat && (
@@ -191,7 +184,7 @@ export function StreakCalendar() {
                     </span>
                   )}
                 </span>
-                <span className="text-gold font-semibold">{winAmount(repeat.amount)}</span>
+                <TrophyIcon className="text-gold/70 size-4" aria-hidden />
               </li>
             )}
           </ul>
