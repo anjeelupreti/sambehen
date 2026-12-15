@@ -9,17 +9,8 @@ import {
   getSchemaPath,
 } from '@nestjs/swagger';
 import { ApiResponseDto } from '@common/dto/api-response.dto';
-import { Type } from 'class-transformer';
-import {
-  IsInt,
-  IsOptional,
-  IsString,
-  Max,
-  MaxLength,
-  Min,
-  MinLength,
-  ValidateIf,
-} from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import { IsBoolean, IsInt, IsOptional, IsString, Max, MaxLength, Min, MinLength, ValidateIf } from 'class-validator';
 import { CustomerAuth } from '@common/decorators/composite-auth.decorator';
 import { CurrentCustomer } from '@common/decorators/auth.decorators';
 import { ResponseMessage } from '@common/decorators/response-message.decorator';
@@ -59,6 +50,15 @@ class MyTransactionsQueryDto {
   @Min(1)
   @Max(50)
   limit?: number;
+
+  @ApiProperty({
+    required: false,
+    description: 'Only cash-outs: money paid out to the player, corrections left out.',
+  })
+  @IsOptional()
+  @Transform(({ value }) => value === true || value === 'true')
+  @IsBoolean()
+  cashOutsOnly?: boolean;
 }
 
 /**
@@ -188,7 +188,9 @@ export class PortalController {
     @CurrentCustomer() actor: ICurrentCustomer,
     @Query() query: MyTransactionsQueryDto,
   ): Promise<MyTransactionDto[]> {
-    return this.transactionRepository.recentForCustomer(actor.id, query.limit ?? 10);
+    return this.transactionRepository.recentForCustomer(actor.id, query.limit ?? 10, {
+      cashOutsOnly: query.cashOutsOnly ?? false,
+    });
   }
 
   @Get('profile')

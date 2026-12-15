@@ -75,7 +75,7 @@ export function PortalBottomNav() {
   return (
     <nav
       aria-label="Portal"
-      className="bg-background/95 fixed inset-x-0 bottom-0 z-20 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      className="fixed inset-x-0 bottom-0 z-20 border-t-2 border-[#ffd23f]/35 bg-[linear-gradient(180deg,#3a138f_0%,#1f0858_100%)] pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_16px_-6px_rgb(0_0_0/0.6)] md:hidden"
     >
       <ul className="mx-auto grid h-16 max-w-md grid-cols-4">
         {ITEMS.map(({ href, label, icon: Icon }) => {
@@ -87,13 +87,14 @@ export function PortalBottomNav() {
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   'focus-visible:ring-ring/70 flex h-full flex-col items-center justify-center gap-1 text-[11px] font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-inset',
-                  active ? 'text-primary' : 'text-muted-foreground',
+                  active ? 'text-gold' : 'text-[#c9b8f5]',
                 )}
               >
                 <span
                   className={cn(
-                    'relative grid h-7 w-14 place-items-center rounded-full transition-colors',
-                    active && 'bg-primary/12',
+                    'relative grid h-8 w-14 place-items-center rounded-xl transition-all',
+                    active &&
+                      '-translate-y-1 bg-[linear-gradient(180deg,#fff0a3,#ffcf2e_50%,#f0a500)] text-[#4a2600] shadow-[inset_0_2px_0_rgb(255_255_255/0.6),0_3px_0_#a86400]',
                   )}
                 >
                   <Icon className="size-5" strokeWidth={active ? 2.4 : 2} />

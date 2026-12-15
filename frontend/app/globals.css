@@ -94,47 +94,163 @@
 }
 
 /*
- * Night: the player portal's casino-night look. Same brand (cobalt
- * action, sunflower rewards) on a deeper midnight ground, with gold kept
- * for wins and money. Set on <html> while the portal is open and wins
- * over the light/dark choice, which the portal doesn't offer.
+ * Night: the player portal's game-lobby look. A deep violet ground with
+ * light rays, framed purple panels, candy buttons (green to go, gold for
+ * the rest) and gold for money and wins. Set on <html> while the portal is
+ * open and wins over the light/dark choice, which the portal doesn't offer.
  */
 html.night {
   color-scheme: dark;
-  --background: #090e1a;
-  --foreground: #edf0f7;
-  --card: #10182b;
-  --card-foreground: #edf0f7;
-  --popover: #141e34;
-  --popover-foreground: #edf0f7;
-  --primary: #7090ff;
-  --primary-foreground: #0a1230;
-  --secondary: #19243f;
-  --secondary-foreground: #edf0f7;
-  --muted: #141d33;
-  --muted-foreground: #9aa5bf;
-  --accent: #19243f;
-  --accent-foreground: #edf0f7;
-  --destructive: #f0716b;
-  --destructive-foreground: #1d0807;
-  --border: #1f2b45;
-  --input: #2b3a5c;
-  --ring: #7090ff;
-  --success: #3dd19b;
-  --warning: #f2c14e;
-  --warning-surface: #2b2414;
-  --highlight: #ffc83d;
+  --background: #14072f;
+  --foreground: #fbf7ff;
+  --card: #2a1162;
+  --card-foreground: #fbf7ff;
+  --popover: #2e1469;
+  --popover-foreground: #fbf7ff;
+  --primary: #3ddc6f;
+  --primary-foreground: #ffffff;
+  --secondary: #3a1d80;
+  --secondary-foreground: #fbf7ff;
+  --muted: #241052;
+  --muted-foreground: #c3b3ee;
+  --accent: #3a1d80;
+  --accent-foreground: #fbf7ff;
+  --destructive: #ff6b7a;
+  --destructive-foreground: #2a0008;
+  --border: #4a2b94;
+  --input: #5a37ab;
+  --ring: #ffd23f;
+  --success: #3ddc6f;
+  --warning: #ffd23f;
+  --warning-surface: #3b2a06;
+  --highlight: #ffd23f;
   --highlight-foreground: #3a2a00;
-  --debit: #6f8ff0;
-  --credit: #be8a2c;
-  --sidebar: #0d1424;
-  --gold: #f2c14e;
-  --gold-foreground: #2a1d00;
-  --gold-surface: #2a2110;
+  --debit: #8fa8ff;
+  --credit: #ffd23f;
+  --sidebar: #1a0a3d;
+  --gold: #ffd23f;
+  --gold-foreground: #3a2200;
+  --gold-surface: #3b2a06;
 }
 
+/* Light rays fanning from the top, over a violet glow. */
 html.night body {
-  background: var(--background);
+  background:
+    repeating-conic-gradient(
+      from 0deg at 50% 12%,
+      rgb(255 255 255 / 0.045) 0deg 7deg,
+      transparent 7deg 20deg
+    ),
+    radial-gradient(130% 75% at 50% 0%, #6a2fd0 0%, #3a1590 38%, #14072f 78%);
+  background-attachment: fixed;
+}
+html.night body.has-art {
+  background-size: cover;
+  background-position: top center;
+}
+
+/* The logo's "chat" stays brand-led in gold, not the green of the action buttons. */
+html.night [data-logo-accent] {
+  color: var(--gold);
+}
+
+/* A framed lobby panel: purple, a bevel of light on top, a gold rim. */
+.game-panel {
+  background: linear-gradient(180deg, #3b1a86 0%, #2a1162 55%, #230d55 100%);
+  border: 2px solid rgb(255 210 63 / 0.32);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.12),
+    inset 0 -3px 0 rgb(0 0 0 / 0.22),
+    0 8px 20px -6px rgb(8 0 30 / 0.6);
+}
+
+/* Big gold lettering with a dark rim and a drop, like a lobby title. */
+.text-3d {
+  background: linear-gradient(180deg, #fff8cf 0%, #ffe066 40%, #ffb200 75%, #f08a00 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 0.06em #5a2a00;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 0.07em 0 #3a1500);
+}
+/* The same, in white, for names and headings. */
+.text-3d-white {
+  color: #ffffff;
+  -webkit-text-stroke: 0.06em #2a0f63;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 0.07em 0 #1a0640);
+}
+
+/* Candy buttons: green for the main action, gold for the rest. */
+html.night [data-slot='button'][data-variant='default'] {
+  background: linear-gradient(180deg, #7cf59e 0%, #2fcf61 48%, #1ba84a 100%);
+  color: #ffffff;
+  font-weight: 800;
+  text-shadow: 0 1px 0 rgb(0 70 20 / 0.7);
+  border: 0;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.5),
+    inset 0 -3px 0 rgb(0 0 0 / 0.15),
+    0 4px 0 #0e7a33,
+    0 7px 14px rgb(0 0 0 / 0.35);
+  transition:
+    transform 80ms ease,
+    box-shadow 80ms ease;
+}
+html.night [data-slot='button'][data-variant='outline'] {
+  background: linear-gradient(180deg, #fff0a3 0%, #ffcf2e 50%, #f0a500 100%);
+  color: #4a2600;
+  font-weight: 800;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.45);
+  border: 0;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.6),
+    inset 0 -3px 0 rgb(0 0 0 / 0.12),
+    0 4px 0 #a86400,
+    0 7px 14px rgb(0 0 0 / 0.35);
+  transition:
+    transform 80ms ease,
+    box-shadow 80ms ease;
+}
+html.night [data-slot='button'][data-variant='default']:active:not(:disabled),
+html.night [data-slot='button'][data-variant='outline']:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.4),
+    0 1px 0 rgb(0 0 0 / 0.35);
+}
+html.night [data-slot='button'][data-variant='default']:disabled,
+html.night [data-slot='button'][data-variant='outline']:disabled {
+  filter: saturate(0.5) brightness(0.85);
+}
+
+/* Confetti and coins bursting from the middle of whatever holds them. */
+@keyframes burst {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg) scale(0.4);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r)) scale(1);
+    opacity: 0;
+  }
+}
+.burst-bit {
+  animation: burst 1100ms cubic-bezier(0.15, 0.7, 0.3, 1) forwards;
+}
+
+/* The check-in wheel slowing to a stop. */
+.wheel-spin {
+  transition: transform 3.2s cubic-bezier(0.12, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .wheel-spin {
+    transition-duration: 300ms;
+  }
+  .burst-bit {
+    animation-duration: 1ms;
+  }
 }
 
 /* A row of marquee bulbs along the top and bottom edge of a band. */
@@ -251,7 +367,7 @@ html.night body {
 
 @theme inline {
   --font-lp: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  --font-slab: var(--font-alfa), Rockwell, Georgia, serif;
+  --font-display: var(--font-lilita), 'Arial Rounded MT Bold', ui-rounded, sans-serif;
 }
 
 /* The landing hero's one moment: a transaction lands, its figures update. */

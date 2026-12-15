@@ -57,7 +57,7 @@ export function StreakCalendar() {
   );
 
   if (!streak) return null;
-  const { status, flame, pending, checkIn, setCalendarOpen } = streak;
+  const { status, flame, setCalendarOpen } = streak;
   const days = new Set(checked.get(month) ?? []);
   if (status.checkedInToday && monthOf(today) === month) days.add(today);
   const next = nextGoal(status);
@@ -76,7 +76,7 @@ export function StreakCalendar() {
         <div className="flex items-center gap-3">
           <Flame art={flame} lit={status.checkedInToday} className="size-12" />
           <div>
-            <DialogTitle className="font-slab text-xl leading-none">
+            <DialogTitle className="font-display text-xl leading-none">
               {status.streakLength}-day streak
             </DialogTitle>
             <DialogDescription className="mt-1 text-sm">
@@ -191,8 +191,14 @@ export function StreakCalendar() {
         )}
 
         {!status.checkedInToday && (
-          <Button className="mt-5 w-full" disabled={pending} onClick={() => void checkIn()}>
-            {pending ? 'Checking in…' : 'Check in for today'}
+          <Button
+            className="mt-5 w-full"
+            onClick={() => {
+              setCalendarOpen(false);
+              streak.setPromptOpen(true);
+            }}
+          >
+            Spin to check in
           </Button>
         )}
       </DialogContent>

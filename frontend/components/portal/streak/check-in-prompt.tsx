@@ -4,27 +4,34 @@ import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { Burst } from '../night/burst';
+import { CheckInWheel } from './check-in-wheel';
 import { nextGoal } from './dates';
 import { Flame } from './flame';
 import { useStreak } from './streak-provider';
 
 const SEEN_KEY = 'howdi:check-in-prompt';
 
+const spinTime = () => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : 3200);
+
 /**
- * Asks once a day, when the app opens, before the player has checked in.
- * "Later" waits until tomorrow; the flame in the header still works.
+ * Spin to check in. Opens once a day when the app does (and from the
+ * calendar), before the player has checked in. The wheel has no prizes:
+ * spinning is the ceremony, and wherever it stops, they're checked in.
  */
 export function CheckInPrompt() {
   const streak = useStreak();
-  const [open, setOpen] = useState(false);
   const [done, setDone] = useState<{ length: number; goalReached: boolean } | null>(null);
+  const [rotation, setRotation] = useState(0);
+  const [spinning, setSpinning] = useState(false);
 
   const today = streak?.status.today;
   const due = Boolean(streak?.status.enabled && !streak.status.checkedInToday);
   const calendarOpen = Boolean(streak?.calendarOpen);
+  const setPromptOpen = streak?.setPromptOpen;
 
   useEffect(() => {
-    if (!due || !today) return;
+    if (!due || !today || !setPromptOpen) return;
     // Arriving on the calendar (from the evening reminder) counts as asked.
     if (calendarOpen) {
       try {
@@ -45,38 +52,54 @@ export function CheckInPrompt() {
       } catch {
         // As above.
       }
-      setOpen(true);
+      setPromptOpen(true);
     }, 600);
     return () => clearTimeout(timer);
-  }, [due, today, calendarOpen]);
+  }, [due, today, calendarOpen, setPromptOpen]);
 
   if (!streak) return null;
-  const { status, flame, pending, checkIn, setCalendarOpen } = streak;
+  const { status, flame, wheelFace, checkIn, promptOpen, setCalendarOpen } = streak;
   const next = nextGoal(status);
 
   const close = () => {
-    setOpen(false);
+    if (spinning) return;
+    streak.setPromptOpen(false);
     setTimeout(() => setDone(null), 200);
   };
 
-  return (
-    <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
-      <DialogContent className="max-w-xs gap-0 text-center sm:max-w-sm" showCloseButton={false}>
-        <Flame
-          art={flame}
-          lit={Boolean(done)}
-          className={
-            done ? 'animate-in zoom-in-50 mx-auto size-20 duration-500' : 'mx-auto size-20'
-          }
-        />
+  const spin = async () => {
+    setSpinning(true);
+    setRotation((current) => current + 360 * 5 + Math.floor(Math.random() * 360));
+    const [result] = await Promise.all([
+      checkIn(),
+      new Promise((resolve) => setTimeout(resolve, spinTime())),
+    ]);
+    setSpinning(false);
+    if (result) setDone({ length: result.streakLength, goalReached: result.goalReached });
+  };
 
+  return (
+    <Dialog
+      open={promptOpen}
+      onOpenChange={(open) => (open ? streak.setPromptOpen(true) : close())}
+    >
+      <DialogContent
+        className="max-w-xs gap-0 overflow-visible text-center sm:max-w-sm"
+        showCloseButton={false}
+      >
         {done ? (
           <>
-            <DialogTitle className="font-slab mt-3 text-xl">{done.length}-day streak!</DialogTitle>
+            <div className="relative mx-auto">
+              <Flame art={flame} className="animate-in zoom-in-50 mx-auto size-24 duration-500" />
+              <Burst seed={done.length} />
+            </div>
+            <DialogTitle className="font-display text-3d mt-3 text-3xl">
+              {done.length}-day streak!
+            </DialogTitle>
             <DialogDescription className="mt-2 text-sm">
               {done.goalReached ? 'Streak goal reached. Keep it going.' : 'See you tomorrow.'}
             </DialogDescription>
-            <div className="mt-6 grid gap-2">
+            <div className="mt-6 grid gap-3">
               <Button onClick={close}>Nice</Button>
               <Button
                 variant="ghost"
@@ -91,30 +114,24 @@ export function CheckInPrompt() {
           </>
         ) : (
           <>
-            <DialogTitle className="font-slab mt-3 text-xl">
+            <DialogTitle className="font-display text-3d-white text-2xl">
               {status.streakLength > 0
                 ? `Keep your ${status.streakLength}-day streak`
-                : 'Start a streak'}
+                : 'Spin to check in'}
             </DialogTitle>
-            <DialogDescription className="mt-2 text-sm">
+            <DialogDescription className="mt-1 text-sm">
               {next
                 ? next.checkIns <= 1
-                  ? `Today’s check-in hits your ${next.goal}-day goal.`
+                  ? `Today’s spin hits your ${next.goal}-day goal.`
                   : `${next.checkIns} check-ins to your ${next.goal}-day goal.`
-                : 'Check in once a day to build it up.'}
+                : 'One spin a day builds your streak.'}
             </DialogDescription>
-            <div className="mt-6 grid gap-2">
-              <Button
-                disabled={pending}
-                onClick={async () => {
-                  const result = await checkIn();
-                  if (result)
-                    setDone({ length: result.streakLength, goalReached: result.goalReached });
-                }}
-              >
-                {pending ? 'Checking in…' : 'Check in'}
+            <CheckInWheel rotation={rotation} face={wheelFace} className="mt-5 mb-3" />
+            <div className="mt-6 grid gap-3">
+              <Button size="lg" disabled={spinning} onClick={() => void spin()}>
+                {spinning ? 'Spinning…' : 'Spin'}
               </Button>
-              <Button variant="ghost" onClick={close}>
+              <Button variant="ghost" disabled={spinning} onClick={close}>
                 Later
               </Button>
             </div>

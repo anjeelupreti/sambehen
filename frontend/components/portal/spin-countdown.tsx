@@ -20,7 +20,7 @@ function parts(ms: number) {
 function Tile({ value, label }: { value: number; label: string }) {
   return (
     <div className="flex flex-col items-center gap-1">
-      <span className="font-slab relative grid h-14 w-13 place-items-center overflow-hidden rounded-md border border-white/10 bg-[#060a13] text-[1.7rem] leading-none text-gold before:absolute before:inset-x-0 before:top-1/2 before:h-px before:bg-black/70 sm:h-16 sm:w-15 sm:text-3xl">
+      <span className="font-display relative grid h-14 w-13 place-items-center overflow-hidden rounded-lg border-2 border-[#ffd23f]/50 bg-[#1a0745] shadow-[inset_0_-6px_10px_-6px_rgb(0_0_0/0.8)] text-[1.7rem] leading-none text-3d before:absolute before:inset-x-0 before:top-1/2 before:h-px before:bg-black/70 sm:h-16 sm:w-15 sm:text-3xl">
         {String(value).padStart(2, '0')}
       </span>
       <span className="text-muted-foreground text-[10px] font-semibold tracking-[0.12em] uppercase">
@@ -47,7 +47,7 @@ export function SpinCountdown({ event, art }: { event: MySpinEvent; art: string 
   return (
     <section
       aria-labelledby="spin-title"
-      className="bg-card relative overflow-hidden rounded-2xl border border-gold/30 p-5"
+      className="game-panel relative overflow-hidden rounded-2xl p-5"
     >
       {art && (
         <img

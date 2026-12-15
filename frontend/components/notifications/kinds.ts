@@ -55,7 +55,7 @@ export const KINDS: Record<NotificationRealm, KindInfo[]> = {
   ],
   customer: [
     { kind: 'team_reply', label: 'Replies from your team', icon: MessageSquareIcon },
-    { kind: 'visit_recorded', label: 'Visits recorded', icon: ReceiptIcon },
+    { kind: 'visit_recorded', label: 'Cash-outs', icon: ReceiptIcon },
     { kind: 'vip_tier', label: 'VIP tiers', icon: CrownIcon },
     { kind: 'milestone', label: 'Milestones', icon: CakeIcon },
     { kind: 'referral_bonus', label: 'Friends joining', icon: GiftIcon },

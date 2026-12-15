@@ -12,7 +12,7 @@ export function NightMode({ fontClass }: { fontClass?: string }) {
     const html = document.documentElement;
     const previous = html.style.colorScheme;
     html.classList.add('night');
-    // The slab face, for dialogs too: they render outside the portal's tree.
+    // The display face, for dialogs too: they render outside the portal's tree.
     if (fontClass) html.classList.add(fontClass);
     html.style.colorScheme = 'dark';
     return () => {

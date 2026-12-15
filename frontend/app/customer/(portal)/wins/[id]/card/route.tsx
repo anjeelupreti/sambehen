@@ -11,10 +11,10 @@ export const runtime = 'nodejs';
 
 const W = 1080;
 const H = 1350;
-const NAVY = '#090e1a';
+const NAVY = '#24095e';
 const GOLD = '#f2c14e';
-const COBALT = '#2a52ea';
-const DIM = '#9aa5bf';
+const COBALT = '#4b1cb0';
+const DIM = '#cdbcf5';
 
 const asset = (...parts: string[]) => readFile(path.join(process.cwd(), ...parts));
 const dataUri = async (file: string) =>
@@ -29,7 +29,7 @@ function money(value: string) {
   }).format(amount);
 }
 
-/** A five-point star, drawn: the slab face has no ★. */
+/** A five-point star, drawn: the display face has no ★. */
 function Star() {
   return (
     <svg width="30" height="30" viewBox="0 0 24 24">
@@ -73,8 +73,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   }
 
   const fonts = path.join('node_modules', '@fontsource');
-  const [slab, archivoBold, archivoMedium, trophy, logo] = await Promise.all([
-    asset(fonts, 'alfa-slab-one', 'files', 'alfa-slab-one-latin-400-normal.woff'),
+  const [display, archivoBold, archivoMedium, trophy, logo] = await Promise.all([
+    asset(fonts, 'lilita-one', 'files', 'lilita-one-latin-400-normal.woff'),
     asset(fonts, 'archivo', 'files', 'archivo-latin-800-normal.woff'),
     asset(fonts, 'archivo', 'files', 'archivo-latin-500-normal.woff'),
     dataUri('brand/share/trophy.png'),
@@ -94,6 +94,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         alignItems: 'center',
         justifyContent: 'space-between',
         backgroundColor: NAVY,
+        backgroundImage:
+          'radial-gradient(130% 70% at 50% 0%, #6a2fd0 0%, #3a1590 45%, #24095e 85%)',
         color: 'white',
         fontFamily: 'Archivo',
         padding: '36px 0',
@@ -193,7 +195,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       width: W,
       height: H,
       fonts: [
-        { name: 'Slab', data: slab, weight: 400, style: 'normal' },
+        { name: 'Slab', data: display, weight: 400, style: 'normal' },
         { name: 'Archivo', data: archivoBold, weight: 800, style: 'normal' },
         { name: 'Archivo', data: archivoMedium, weight: 500, style: 'normal' },
       ],

@@ -21,7 +21,7 @@ export default async function WinsPage() {
 
   return (
     <div className="space-y-5">
-      <h1 className="font-slab text-[1.75rem] leading-tight">Big wins</h1>
+      <h1 className="font-display text-3d-white text-[1.9rem] leading-tight">Big wins</h1>
       <WinsBoard
         recent={feed.recent}
         top={feed.topThisWeek}

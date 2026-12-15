@@ -54,7 +54,9 @@ export default async function CustomerOverviewPage() {
     customerGet<VipStatus>('/me/vip-status').catch(() => null),
     customerGet<MyReferral>('/me/referral').catch(() => null),
     customerGet<{ data: Message[] }>('/me/messages', { limit: 1 }).catch(() => null),
-    customerGet<MyTransaction[]>('/me/transactions', { limit: 8 }).catch(() => []),
+    customerGet<MyTransaction[]>('/me/transactions', { limit: 5, cashOutsOnly: true }).catch(
+      () => [],
+    ),
     customerGet<Milestone[]>('/me/milestones').catch(() => [] as Milestone[]),
     customerGet<WinFeed>('/me/wins').catch(() => null),
     customerGet<MySpinEvent[]>('/me/spin-events').catch(() => [] as MySpinEvent[]),
@@ -77,7 +79,7 @@ export default async function CustomerOverviewPage() {
 
       <div className="flex items-center gap-3">
         {waving && <img src={waving} alt="" className="-my-2 size-16 shrink-0" />}
-        <h1 className="font-slab text-[1.75rem] leading-tight">
+        <h1 className="font-display text-3d-white text-[1.9rem] leading-tight">
           {firstName ? `Howdy, ${firstName}` : 'Howdy'}
         </h1>
       </div>
@@ -85,8 +87,7 @@ export default async function CustomerOverviewPage() {
       <BalanceCard
         balance={dashboard.balance}
         bonusBalance={dashboard.bonusBalance}
-        moneyIn={dashboard.totalSpent}
-        moneyOut={dashboard.totalWithdrawn}
+        coin={publicAsset('brand/game/coin.webp')}
       />
 
       {spins[0] && <SpinCountdown event={spins[0]} art={publicAsset('brand/mascot/spin.webp')} />}
@@ -105,11 +106,9 @@ export default async function CustomerOverviewPage() {
 
       {milestones.length > 0 && <Milestones milestones={milestones} art={badgeArt} />}
 
-      <ActivityList
-        items={activity}
-        total={dashboard.transactionCount}
-        emptyArt={publicAsset('brand/mascot/resting.webp')}
-      />
+      {activity.length > 0 && (
+        <ActivityList title="Recent cash-outs" items={activity} emptyText="" />
+      )}
 
       <PlayResponsibly />
     </div>

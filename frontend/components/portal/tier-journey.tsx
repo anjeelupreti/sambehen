@@ -4,7 +4,6 @@
 import { useEffect, useState } from 'react';
 import { CheckIcon, XIcon } from 'lucide-react';
 
-import { formatDate, formatMoney } from '@/lib/money';
 import { cn } from '@/lib/utils';
 
 export interface VipCriterion {
@@ -79,7 +78,7 @@ export function TierJourney({
   };
 
   return (
-    <section aria-labelledby="vip-title" className="bg-card flex flex-col rounded-2xl border p-5">
+    <section aria-labelledby="vip-title" className="game-panel flex flex-col rounded-2xl p-5">
       <div className="flex items-center justify-between gap-3">
         <h2 id="vip-title" className="text-base font-semibold">
           VIP
@@ -169,7 +168,6 @@ export function TierJourney({
 function NextTier({ tier }: { tier: Tier }) {
   const { best } = tier;
   const percent = Math.round(Math.min(best.percent, 100));
-  const remaining = Math.max(Number(best.threshold) - Number(best.achieved), 0);
   return (
     <>
       <div className="flex items-baseline justify-between gap-3 text-sm">
@@ -186,10 +184,6 @@ function NextTier({ tier }: { tier: Tier }) {
       >
         <div className="bg-primary h-full rounded-full" style={{ width: `${percent}%` }} />
       </div>
-      <p className="text-muted-foreground mt-2 text-xs">
-        {formatMoney(String(remaining))} to go
-        {best.periodEnd ? ` by ${formatDate(best.periodEnd)}` : ''}
-      </p>
     </>
   );
 }

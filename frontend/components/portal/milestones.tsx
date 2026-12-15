@@ -52,7 +52,7 @@ export function Milestones({
   const earned = milestones.filter((m) => m.achievedAt).length;
 
   return (
-    <section aria-labelledby="milestones-title" className="bg-card rounded-2xl border p-5">
+    <section aria-labelledby="milestones-title" className="game-panel rounded-2xl border p-5">
       <div className="flex items-baseline justify-between gap-3">
         <h2 id="milestones-title" className="text-base font-semibold">
           Milestones

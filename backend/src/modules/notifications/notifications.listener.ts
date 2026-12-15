@@ -202,7 +202,9 @@ export class NotificationsListener {
 
   @OnEvent(TRANSACTION_CREATED, { async: true })
   async onTransaction(event: TransactionCreatedEvent): Promise<void> {
-    if (event.isCorrection) return;
+    // Only cash-outs: a ping on every deposit keeps reminding players what
+    // they've put in, which is not what a notification should do.
+    if (event.isCorrection || event.type !== TransactionType.CREDIT) return;
     const [row] = await this.db
       .select({ balance: customers.balance, game: games.name })
       .from(transactions)
@@ -210,14 +212,12 @@ export class NotificationsListener {
       .leftJoin(games, eq(games.id, transactions.gameId))
       .where(eq(transactions.id, event.transactionId))
       .limit(1);
-    const moneyIn = event.type === TransactionType.DEBIT;
-    const amount = `${moneyIn ? '+' : '−'}${money(event.amount)}`;
     await this.notifications.notify({
       realm: 'customer',
       recipientIds: [event.customerId],
       kind: Player.VISIT_RECORDED,
-      title: moneyIn ? 'Visit recorded' : 'Money out recorded',
-      body: `${amount}${row?.game ? ` on ${row.game}` : ''}. Balance ${money(row?.balance ?? 0)}.`,
+      title: `Cash-out recorded: ${money(event.amount)}`,
+      body: row?.game ? `On ${row.game}. Nice one.` : 'Nice one.',
       link: '/customer',
     });
   }

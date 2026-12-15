@@ -184,6 +184,7 @@ export class TransactionRepository extends BaseRepository<typeof transactions> {
   async recentForCustomer(
     customerId: string,
     limit: number,
+    options: { cashOutsOnly?: boolean } = {},
   ): Promise<
     {
       id: string;
@@ -205,7 +206,18 @@ export class TransactionRepository extends BaseRepository<typeof transactions> {
       })
       .from(transactions)
       .leftJoin(games, eq(transactions.gameId, games.id))
-      .where(and(eq(transactions.customerId, customerId), isNull(transactions.deletedAt)))
+      .where(
+        and(
+          eq(transactions.customerId, customerId),
+          isNull(transactions.deletedAt),
+          options.cashOutsOnly
+            ? and(
+                eq(transactions.type, TransactionType.CREDIT),
+                isNull(transactions.parentTransactionId),
+              )
+            : undefined,
+        ),
+      )
       .orderBy(desc(transactions.occurredAt))
       .limit(limit);
   }

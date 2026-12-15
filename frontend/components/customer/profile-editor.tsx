@@ -115,7 +115,7 @@ export function ProfileEditor({ profile }: { profile: Profile }) {
 
   return (
     <div className="space-y-6">
-      <section className="bg-card flex flex-wrap items-center gap-5 rounded-2xl border p-5">
+      <section className="game-panel flex flex-wrap items-center gap-5 rounded-2xl border p-5">
         <button
           type="button"
           onClick={() => input.current?.click()}
@@ -166,7 +166,7 @@ export function ProfileEditor({ profile }: { profile: Profile }) {
         />
       </section>
 
-      <form action={action} noValidate className="bg-card space-y-5 rounded-2xl border p-5">
+      <form action={action} noValidate className="game-panel space-y-5 rounded-2xl border p-5">
         <h2 className="text-base font-semibold">Your details</h2>
 
         <FormField

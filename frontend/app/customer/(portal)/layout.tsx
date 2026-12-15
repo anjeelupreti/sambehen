@@ -12,7 +12,7 @@ import { StreakProvider } from '@/components/portal/streak/streak-provider';
 import type { CheckInStatus } from './check-in-actions';
 import { WinPop } from '@/components/portal/win-pop';
 import { publicAsset } from '@/lib/public-asset';
-import { slab } from '@/lib/fonts';
+import { display } from '@/lib/fonts';
 import { customerGet } from '@/lib/customer-api';
 import { Button } from '@/components/ui/button';
 import { getCustomerActor } from '@/lib/customer-session';
@@ -47,7 +47,11 @@ export default async function CustomerLayout({ children }: { children: React.Rea
 
   const shell = (children: React.ReactNode) =>
     streak ? (
-      <StreakProvider initial={streak} flame={publicAsset('brand/streak/flame.webp')}>
+      <StreakProvider
+        initial={streak}
+        flame={publicAsset('brand/streak/flame.webp')}
+        wheelFace={publicAsset('brand/game/wheel.webp')}
+      >
         {children}
         <CheckInPrompt />
         <StreakCalendar />
@@ -67,10 +71,10 @@ export default async function CustomerLayout({ children }: { children: React.Rea
                 __html: "document.documentElement.classList.add('night');",
               }}
             />
-            <NightMode fontClass={slab.variable} />
-            <div className={`${slab.variable} flex min-h-svh flex-col`}>
+            <NightMode fontClass={display.variable} />
+            <div className={`${display.variable} flex min-h-svh flex-col`}>
               <SkipLink />
-              <header className="bg-background/95 sticky top-0 z-10 border-b backdrop-blur">
+              <header className="sticky top-0 z-10 border-b-2 border-[#ffd23f]/35 bg-[linear-gradient(180deg,#4a1bb0_0%,#2a0d72_100%)] shadow-[0_6px_16px_-6px_rgb(0_0_0/0.6)]">
                 <div className="mx-auto flex h-14 w-full max-w-3xl items-center justify-between gap-2 px-4 sm:px-6">
                   <Link href="/customer" className="rounded">
                     <Logo />

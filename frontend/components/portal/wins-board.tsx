@@ -19,10 +19,10 @@ const name = (win: FeedWin) => (win.mine ? 'You' : win.displayName);
 function Leader({ win, rank }: { win: FeedWin; rank: number }) {
   if (rank === 1) {
     return (
-      <li className="bg-card relative col-span-2 flex items-center gap-4 overflow-hidden rounded-2xl border border-gold/50 p-4">
+      <li className="game-panel relative col-span-2 flex items-center gap-4 overflow-hidden rounded-2xl p-4">
         <GameMark name={win.gameName} src={win.gameImageUrl} className="size-14" />
         <div className="min-w-0 flex-1">
-          <p className="font-slab text-3xl text-gold">{winAmount(win.amount)}</p>
+          <p className="font-display text-3d text-3xl">{winAmount(win.amount)}</p>
           <p className="truncate text-sm">
             <span className="font-semibold">{name(win)}</span>
             {win.gameName && <span className="text-muted-foreground"> · {win.gameName}</span>}
@@ -35,7 +35,7 @@ function Leader({ win, rank }: { win: FeedWin; rank: number }) {
     );
   }
   return (
-    <li className="bg-card min-w-0 rounded-2xl border p-4">
+    <li className="game-panel min-w-0 rounded-2xl border p-4">
       <div className="flex items-start justify-between">
         <GameMark
           name={win.gameName}
@@ -46,7 +46,7 @@ function Leader({ win, rank }: { win: FeedWin; rank: number }) {
           #{rank}
         </span>
       </div>
-      <p className="font-slab mt-3 text-xl text-gold">{winAmount(win.amount)}</p>
+      <p className="font-display text-3d mt-3 text-xl">{winAmount(win.amount)}</p>
       <p className="truncate text-sm font-semibold">{name(win)}</p>
       {win.gameName && <p className="text-muted-foreground truncate text-xs">{win.gameName}</p>}
     </li>
@@ -57,7 +57,7 @@ function ShowMine({ initial }: { initial: boolean }) {
   const id = useId();
   const [show, setShow] = useState(initial);
   return (
-    <div className="bg-card flex min-h-14 items-center justify-between gap-3 rounded-2xl border px-5">
+    <div className="game-panel flex min-h-14 items-center justify-between gap-3 rounded-2xl border px-5">
       <div className="flex items-center gap-1">
         <Label htmlFor={id} className="font-normal">
           Show my wins
@@ -139,11 +139,11 @@ export function WinsBoard({
           Recent
         </h2>
         {live.length === 0 ? (
-          <p className="text-muted-foreground bg-card rounded-2xl border px-5 py-10 text-center text-sm">
+          <p className="text-muted-foreground game-panel rounded-2xl border px-5 py-10 text-center text-sm">
             No big wins yet
           </p>
         ) : (
-          <ul className="bg-card divide-y rounded-2xl border">
+          <ul className="game-panel divide-y rounded-2xl border">
             {live.map((win) => (
               <li key={win.id} className="flex items-center gap-3 px-4 py-3">
                 <GameMark name={win.gameName} src={win.gameImageUrl} />
@@ -157,7 +157,7 @@ export function WinsBoard({
                     {mounted && ` · ${ago(win.wonAt)}`}
                   </p>
                 </div>
-                <span className="font-slab text-lg text-gold">{winAmount(win.amount)}</span>
+                <span className="font-display text-3d text-lg">{winAmount(win.amount)}</span>
                 {win.mine && (
                   <button
                     type="button"

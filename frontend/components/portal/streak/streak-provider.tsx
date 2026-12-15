@@ -10,10 +10,15 @@ interface StreakValue {
   status: CheckInStatus;
   /** The 3D flame art, or null until it's in public/brand/streak. */
   flame: string | null;
+  /** The check-in wheel art, or null until it's in public/brand/game. */
+  wheelFace: string | null;
   pending: boolean;
   checkIn: () => Promise<CheckInStatus | null>;
   calendarOpen: boolean;
   setCalendarOpen: (open: boolean) => void;
+  /** The spin-to-check-in popup. */
+  promptOpen: boolean;
+  setPromptOpen: (open: boolean) => void;
 }
 
 const StreakContext = createContext<StreakValue | null>(null);
@@ -25,16 +30,19 @@ const StreakContext = createContext<StreakValue | null>(null);
 export function StreakProvider({
   initial,
   flame,
+  wheelFace,
   children,
 }: {
   initial: CheckInStatus;
   flame: string | null;
+  wheelFace: string | null;
   children: ReactNode;
 }) {
   const router = useRouter();
   const [status, setStatus] = useState(initial);
   const [pending, setPending] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [promptOpen, setPromptOpen] = useState(false);
   const params = useSearchParams();
   const pathname = usePathname();
 
@@ -62,7 +70,17 @@ export function StreakProvider({
 
   return (
     <StreakContext.Provider
-      value={{ status, flame, pending, checkIn, calendarOpen, setCalendarOpen }}
+      value={{
+        status,
+        flame,
+        wheelFace,
+        pending,
+        checkIn,
+        calendarOpen,
+        setCalendarOpen,
+        promptOpen,
+        setPromptOpen,
+      }}
     >
       {children}
     </StreakContext.Provider>

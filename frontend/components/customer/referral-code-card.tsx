@@ -57,7 +57,7 @@ export function ReferralCodeCard({
 
   if (!referral?.code) {
     return (
-      <section aria-labelledby="invite-title" className="bg-card rounded-2xl border p-5">
+      <section aria-labelledby="invite-title" className="game-panel rounded-2xl border p-5">
         <h2 id="invite-title" className="text-base font-semibold">
           Invite friends
         </h2>
@@ -73,7 +73,7 @@ export function ReferralCodeCard({
   return (
     <section
       aria-labelledby="invite-title"
-      className="bg-card relative overflow-hidden rounded-2xl border border-gold/30 p-5"
+      className="game-panel relative overflow-hidden rounded-2xl p-5"
     >
       {art && (
         <img
@@ -86,11 +86,11 @@ export function ReferralCodeCard({
       <div className="relative pr-24 sm:pr-28">
         <h2
           id="invite-title"
-          className="font-slab text-[13px] tracking-[0.14em] text-gold uppercase"
+          className="font-display text-[13px] tracking-[0.14em] text-gold uppercase"
         >
           ★ Invite friends ★
         </h2>
-        <p className="font-slab mt-2 text-3xl leading-tight">Bring your crew</p>
+        <p className="font-display mt-2 text-3xl leading-tight">Bring your crew</p>
         <p className="text-muted-foreground mt-1 text-sm">Share your link and play together.</p>
       </div>
 

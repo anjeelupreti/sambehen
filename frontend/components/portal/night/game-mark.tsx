@@ -36,7 +36,7 @@ export function GameMark({
     <span
       aria-hidden
       className={cn(
-        'font-slab relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl text-sm text-gold ring-1 ring-gold/25',
+        'font-display relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl text-sm text-gold ring-1 ring-gold/25',
         tone(label),
         className,
       )}

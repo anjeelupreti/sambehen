@@ -1,4 +1,4 @@
-import { Alfa_Slab_One, Archivo } from 'next/font/google';
+import { Archivo, Lilita_One } from 'next/font/google';
 
 /*
  * The public pages' typeface. Archivo's width axis gives headlines an
@@ -13,13 +13,13 @@ export const archivo = Archivo({
 });
 
 /*
- * The player portal's display face: a heavy slab in the wood-type
- * tradition of frontier posters and old casino boards. Only for big
- * numbers and a few headings; everything else stays Archivo.
+ * The player portal's display face: rounded and heavy, the lettering of
+ * arcade and lobby screens. Only for big numbers and a few headings;
+ * everything else stays Archivo.
  */
-export const slab = Alfa_Slab_One({
+export const display = Lilita_One({
   subsets: ['latin'],
   weight: '400',
-  variable: '--font-alfa',
+  variable: '--font-lilita',
   display: 'swap',
 });

@@ -40,7 +40,9 @@ export function Logo({
         )}
       >
         Howdi
-        <span className={cn('ml-1 font-medium [font-stretch:100%]', accent)}>chat</span>
+        <span data-logo-accent className={cn('ml-1 font-medium [font-stretch:100%]', accent)}>
+          chat
+        </span>
       </span>
     </span>
   );
