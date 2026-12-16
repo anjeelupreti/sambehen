@@ -174,11 +174,16 @@ export default async function GamesPage({
                       </div>
                     </TableCell>
                     <TableCell>
-                      {game.isActive ? (
-                        <Badge variant="default">Active</Badge>
-                      ) : (
-                        <Badge variant="outline">Retired</Badge>
-                      )}
+                      <div className="flex flex-wrap gap-1">
+                        {game.isActive ? (
+                          <Badge variant="default">Active</Badge>
+                        ) : (
+                          <Badge variant="outline">Retired</Badge>
+                        )}
+                        {game.isActive && game.isFeatured && (
+                          <Badge variant="secondary">Featured</Badge>
+                        )}
+                      </div>
                     </TableCell>
                     <TableCell className="text-muted-foreground text-sm whitespace-nowrap">
                       {formatDate(game.createdAt)}

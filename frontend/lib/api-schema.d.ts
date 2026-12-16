@@ -3097,6 +3097,7 @@ export interface components {
       /** @description Masters only; null for other staff. */
       adminUrl: string | null;
       sortOrder: number;
+      isFeatured: boolean;
       isActive: boolean;
       /** Format: date-time */
       createdAt: string;
@@ -3122,6 +3123,8 @@ export interface components {
       adminUrl?: string | null;
       /** @description Position in the players’ list, lowest first. */
       sortOrder?: number;
+      /** @description Show the game in the carousel on the players’ Home tab. */
+      isFeatured?: boolean;
     };
     UpdateGameDto: {
       name?: string;
@@ -3135,6 +3138,8 @@ export interface components {
       adminUrl?: string | null;
       /** @description Position in the players’ list, lowest first. */
       sortOrder?: number;
+      /** @description Show the game in the carousel on the players’ Home tab. */
+      isFeatured?: boolean;
       /** @description Inactive games are rejected for new transactions but keep their history. */
       isActive?: boolean;
     };
@@ -3146,6 +3151,7 @@ export interface components {
       description: string | null;
       imageUrl: string | null;
       playUrl: string | null;
+      isFeatured: boolean;
     };
     /** @enum {string} */
     TransactionType: 'debit' | 'credit';

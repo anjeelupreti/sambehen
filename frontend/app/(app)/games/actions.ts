@@ -18,6 +18,8 @@ export interface GameInput {
   /** The operator's back office for the game. Masters only. Empty clears it. */
   adminUrl?: string;
   sortOrder?: number;
+  /** In the carousel on the players' Home tab. */
+  isFeatured?: boolean;
 }
 
 /**

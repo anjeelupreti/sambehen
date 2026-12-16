@@ -25,6 +25,7 @@ export function EditGameModal({
     playUrl: game.playUrl ?? '',
     adminUrl: game.adminUrl ?? '',
     sortOrder: String(game.sortOrder ?? 0),
+    isFeatured: game.isFeatured,
     isActive: game.isActive,
   });
 
@@ -40,6 +41,7 @@ export function EditGameModal({
         playUrl: game.playUrl ?? '',
         adminUrl: game.adminUrl ?? '',
         sortOrder: String(game.sortOrder ?? 0),
+        isFeatured: game.isFeatured,
         isActive: game.isActive,
       });
       clearFieldErrors();
@@ -75,6 +77,7 @@ export function EditGameModal({
           playUrl: form.playUrl.trim(),
           adminUrl: form.adminUrl.trim(),
           sortOrder: form.sortOrder.trim() ? Number(form.sortOrder) : undefined,
+          isFeatured: form.isFeatured,
           isActive: form.isActive,
         });
         if (result.ok) close(false);
@@ -197,6 +200,17 @@ export function EditGameModal({
           className="size-4"
         />
         <Label htmlFor="isActive">Active</Label>
+      </div>
+
+      <div className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          id="isFeatured"
+          checked={form.isFeatured}
+          onChange={(e) => set('isFeatured', e.target.checked)}
+          className="size-4"
+        />
+        <Label htmlFor="isFeatured">Featured on players&apos; Home</Label>
       </div>
     </FormModal>
   );

@@ -11,6 +11,16 @@ import { games, transactions, Customer } from '../schema';
  * office and only ever reaches masters.
  */
 const SWEEPS = 'sweepstakes';
+/** On the players' Home tab in a fresh database; after that it is the master's choice. */
+const FEATURED = new Set([
+  'MILKYWAY',
+  'JUWA',
+  'FIREKIRIN',
+  'GAMEVAULT',
+  'BLUEDRAGON',
+  'VEGASSWEEPS',
+]);
+
 const GAMES = [
   { code: 'MILKYWAY', name: 'Milkyway', playUrl: 'https://share.google/pQkfldK4tLF9mLnIv' },
   { code: 'ORIONSTAR', name: 'Orionstar', playUrl: null },
@@ -31,6 +41,7 @@ const GAMES = [
   { code: 'VEGASROLL', name: 'Vegas Roll', playUrl: 'https://www.vegas-roll.com/' },
 ].map((game, index) => ({
   adminUrl: null as string | null,
+  isFeatured: FEATURED.has(game.code),
   ...game,
   category: SWEEPS,
   description: null as string | null,

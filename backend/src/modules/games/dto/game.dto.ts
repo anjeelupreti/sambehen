@@ -122,6 +122,11 @@ export class CreateGameDto {
   @Min(0)
   @Max(9999)
   sortOrder?: number;
+
+  @ApiPropertyOptional({ description: 'Show the game in the carousel on the players’ Home tab.' })
+  @IsBoolean()
+  @IsOptional()
+  isFeatured?: boolean;
 }
 
 export class UpdateGameDto {
@@ -191,6 +196,11 @@ export class UpdateGameDto {
   @Max(9999)
   sortOrder?: number;
 
+  @ApiPropertyOptional({ description: 'Show the game in the carousel on the players’ Home tab.' })
+  @IsBoolean()
+  @IsOptional()
+  isFeatured?: boolean;
+
   @ApiPropertyOptional({
     description: 'Inactive games are rejected for new transactions but keep their history.',
   })
@@ -251,6 +261,9 @@ export class GameResponseDto {
   sortOrder!: number;
 
   @ApiProperty()
+  isFeatured!: boolean;
+
+  @ApiProperty()
   isActive!: boolean;
 
   @ApiProperty({ format: 'date-time' })
@@ -276,4 +289,7 @@ export class PlayerGameDto {
 
   @ApiProperty({ type: String, nullable: true })
   playUrl!: string | null;
+
+  @ApiProperty()
+  isFeatured!: boolean;
 }

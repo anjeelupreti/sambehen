@@ -162,6 +162,13 @@
       "when": 1797417489724,
       "tag": "0022_game_covers",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797420352965,
+      "tag": "0023_featured_games",
+      "breakpoints": true
     }
   ]
 }

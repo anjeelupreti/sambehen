@@ -37,6 +37,8 @@ export const games = pgTable(
     adminUrl: varchar('admin_url', { length: 2000 }),
     /** Position in the players' list, lowest first. */
     sortOrder: integer('sort_order').notNull().default(0),
+    /** Shown in the carousel on the players' Home tab. */
+    isFeatured: boolean('is_featured').notNull().default(false),
 
     isActive: boolean('is_active').notNull().default(true),
 

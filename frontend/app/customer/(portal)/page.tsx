@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { ReferralCodeCard } from '@/components/customer/referral-code-card';
 import { ActivityList, type MyTransaction } from '@/components/portal/activity-list';
 import { BalanceCard } from '@/components/portal/balance-card';
+import { FeaturedGames } from '@/components/portal/featured-games';
 import { PlayResponsibly } from '@/components/portal/play-responsibly';
 import { SpinCountdown } from '@/components/portal/spin-countdown';
 import { WinsTicker } from '@/components/portal/wins-ticker';
@@ -20,6 +21,7 @@ type CustomerDashboard = components['schemas']['CustomerDashboardDto'];
 type VipStatus = components['schemas']['VipStatusDto'];
 type MyReferral = components['schemas']['MyReferralDto'];
 type WinFeed = components['schemas']['WinFeedDto'];
+type PlayerGame = components['schemas']['PlayerGameDto'];
 type MySpinEvent = components['schemas']['MySpinEventDto'];
 
 export const metadata: Metadata = { title: 'Your account' };
@@ -49,19 +51,22 @@ export default async function CustomerOverviewPage() {
 
   // Each section degrades on its own: a failed VIP or message request
   // should not take the balance down with it.
-  const [dashboard, vip, referral, thread, activity, milestones, wins, spins] = await Promise.all([
-    customerGet<CustomerDashboard>('/me/dashboard'),
-    customerGet<VipStatus>('/me/vip-status').catch(() => null),
-    customerGet<MyReferral>('/me/referral').catch(() => null),
-    customerGet<{ data: Message[] }>('/me/messages', { limit: 1 }).catch(() => null),
-    customerGet<MyTransaction[]>('/me/transactions', { limit: 5, cashOutsOnly: true }).catch(
-      () => [],
-    ),
-    customerGet<Milestone[]>('/me/milestones').catch(() => [] as Milestone[]),
-    customerGet<WinFeed>('/me/wins').catch(() => null),
-    customerGet<MySpinEvent[]>('/me/spin-events').catch(() => [] as MySpinEvent[]),
-  ]);
+  const [dashboard, vip, referral, thread, activity, milestones, wins, spins, games] =
+    await Promise.all([
+      customerGet<CustomerDashboard>('/me/dashboard'),
+      customerGet<VipStatus>('/me/vip-status').catch(() => null),
+      customerGet<MyReferral>('/me/referral').catch(() => null),
+      customerGet<{ data: Message[] }>('/me/messages', { limit: 1 }).catch(() => null),
+      customerGet<MyTransaction[]>('/me/transactions', { limit: 5, cashOutsOnly: true }).catch(
+        () => [],
+      ),
+      customerGet<Milestone[]>('/me/milestones').catch(() => [] as Milestone[]),
+      customerGet<WinFeed>('/me/wins').catch(() => null),
+      customerGet<MySpinEvent[]>('/me/spin-events').catch(() => [] as MySpinEvent[]),
+      customerGet<PlayerGame[]>('/me/games').catch(() => [] as PlayerGame[]),
+    ]);
 
+  const featured = games.filter((game) => game.isFeatured);
   const firstName = actor?.fullName?.trim().split(/\s+/)[0];
   const waving = publicAsset('brand/mascot/waving.webp');
   const badgeArt = Object.fromEntries(
@@ -89,6 +94,8 @@ export default async function CustomerOverviewPage() {
         bonusBalance={dashboard.bonusBalance}
         coin={publicAsset('brand/game/coin.webp')}
       />
+
+      {featured.length > 0 && <FeaturedGames games={featured} />}
 
       {spins[0] && <SpinCountdown event={spins[0]} art={publicAsset('brand/mascot/spin.webp')} />}
 

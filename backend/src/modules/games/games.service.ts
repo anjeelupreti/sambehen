@@ -137,6 +137,7 @@ export class GamesService {
         description: games.description,
         imageUrl: games.imageUrl,
         playUrl: games.playUrl,
+        isFeatured: games.isFeatured,
       })
       .from(games)
       .where(and(eq(games.isActive, true), isNull(games.deletedAt)))
@@ -155,6 +156,7 @@ export class GamesService {
       playUrl: game.playUrl,
       adminUrl: actor.role === StaffRole.MASTER ? game.adminUrl : null,
       sortOrder: game.sortOrder,
+      isFeatured: game.isFeatured,
       isActive: game.isActive,
       createdAt: game.createdAt,
     };

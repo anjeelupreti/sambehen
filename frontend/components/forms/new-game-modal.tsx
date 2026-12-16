@@ -7,6 +7,7 @@ import { createGame } from '@/app/(app)/games/actions';
 import { FormModal } from '@/components/forms/form-modal';
 import { TextField } from '@/components/forms/form-field';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import { useAction } from '@/hooks/use-action';
 import type { StaffRole } from '@/lib/types';
 
@@ -19,6 +20,7 @@ const EMPTY = {
   playUrl: '',
   adminUrl: '',
   sortOrder: '',
+  isFeatured: false,
 };
 
 export function NewGameModal({ actorRole }: { actorRole: StaffRole }) {
@@ -30,7 +32,7 @@ export function NewGameModal({ actorRole }: { actorRole: StaffRole }) {
 
   if (!canCreate) return null;
 
-  const set = <K extends keyof typeof EMPTY>(key: K, value: string) =>
+  const set = <K extends keyof typeof EMPTY>(key: K, value: (typeof EMPTY)[K]) =>
     setForm((current) => ({ ...current, [key]: value }));
 
   const close = (next: boolean) => {
@@ -66,6 +68,7 @@ export function NewGameModal({ actorRole }: { actorRole: StaffRole }) {
             playUrl: form.playUrl.trim() || undefined,
             adminUrl: form.adminUrl.trim() || undefined,
             sortOrder: form.sortOrder.trim() ? Number(form.sortOrder) : undefined,
+            isFeatured: form.isFeatured,
           });
           if (result.ok) close(false);
         }}
@@ -189,6 +192,17 @@ export function NewGameModal({ actorRole }: { actorRole: StaffRole }) {
           onChange={(v) => set('description', v)}
           error={fieldErrors.description}
         />
+
+        <div className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            id="isFeatured"
+            checked={form.isFeatured}
+            onChange={(e) => set('isFeatured', e.target.checked)}
+            className="size-4"
+          />
+          <Label htmlFor="isFeatured">Featured on players&apos; Home</Label>
+        </div>
       </FormModal>
     </>
   );
