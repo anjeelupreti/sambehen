@@ -36,6 +36,8 @@ const GAMES = [
   description: null as string | null,
   isActive: true,
   sortOrder: (index + 1) * 10,
+  /** Bundled with the web app, in public/brand/games. */
+  imageUrl: `/brand/games/${game.code.toLowerCase()}.webp`,
 }));
 
 /**
@@ -116,6 +118,8 @@ export async function seedGamesAndTransactions(
         playUrl: game.playUrl,
         adminUrl: game.adminUrl,
         sortOrder: game.sortOrder,
+        // A cover the master uploaded wins over the bundled one.
+        imageUrl: sql`COALESCE(${games.imageUrl}, ${game.imageUrl})`,
       })
       .where(and(eq(games.code, game.code), isNull(games.deletedAt)))
       .returning({ id: games.id });

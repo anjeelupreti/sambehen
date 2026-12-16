@@ -35,7 +35,12 @@ export default async function GamesPage() {
             <li key={game.id} className="game-panel flex flex-col overflow-hidden rounded-2xl">
               <div className="relative aspect-square">
                 {game.imageUrl ? (
-                  <img src={game.imageUrl} alt="" className="size-full object-cover" />
+                  <img
+                    src={game.imageUrl}
+                    alt=""
+                    loading="lazy"
+                    className="size-full object-cover"
+                  />
                 ) : (
                   <GameMark name={game.name} className="size-full rounded-none text-4xl ring-0" />
                 )}

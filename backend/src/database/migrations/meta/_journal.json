@@ -155,6 +155,13 @@
       "when": 1797408092157,
       "tag": "0021_game_links",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797417489724,
+      "tag": "0022_game_covers",
+      "breakpoints": true
     }
   ]
 }
