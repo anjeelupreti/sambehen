@@ -86,6 +86,8 @@ const PUBLIC_PATHS = [
  * step with the folders under app/(app) and app/customer.
  */
 const SIGNED_IN_ROOTS = [
+  // Route handlers (uploads, exports) are staff-only unless listed as public.
+  '/api',
   '/customer',
   '/dashboard',
   '/customers',

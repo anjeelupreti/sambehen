@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { saveAttachment } from '@/lib/server/save-attachment';
+import { verifiedStaff } from '@/lib/server/verify-session';
 
 /**
  * Staff-side message attachment upload.
@@ -12,6 +13,12 @@ import { saveAttachment } from '@/lib/server/save-attachment';
  * would have to belong to one or the other.
  */
 export async function POST(req: NextRequest) {
+  // Checked here as well as in middleware: an upload must never depend on
+  // a single gate further up.
+  if (!(await verifiedStaff())) {
+    return NextResponse.json({ error: 'Not signed in.' }, { status: 401 });
+  }
+
   const formData = await req.formData();
   const file = formData.get('file');
 

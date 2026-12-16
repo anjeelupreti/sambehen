@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { saveAttachment } from '@/lib/server/save-attachment';
+import { verifiedCustomer } from '@/lib/server/verify-session';
 
 /**
  * Customer-side message attachment upload.
@@ -12,6 +13,10 @@ import { saveAttachment } from '@/lib/server/save-attachment';
  * lib/server/save-attachment.ts.
  */
 export async function POST(req: NextRequest) {
+  // Middleware can't verify the session token; the API can.
+  if (!(await verifiedCustomer())) {
+    return NextResponse.json({ error: 'Not signed in.' }, { status: 401 });
+  }
   const formData = await req.formData();
   const file = formData.get('file');
 

@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 import { customerMutate } from '@/lib/customer-api';
 import { storeFile } from '@/lib/server/storage';
+import { verifiedCustomer } from '@/lib/server/verify-session';
 
 /**
  * A player's profile photo. The browser crops and shrinks the picture
@@ -18,6 +19,10 @@ const TYPES: Record<string, string> = {
 const MAX_BYTES = 2 * 1024 * 1024;
 
 export async function POST(req: NextRequest) {
+  // Before anything is stored: middleware can't verify the session token.
+  if (!(await verifiedCustomer())) {
+    return NextResponse.json({ error: 'Not signed in.' }, { status: 401 });
+  }
   const file = (await req.formData()).get('file');
   if (!(file instanceof File)) {
     return NextResponse.json({ error: 'Choose a photo to upload.' }, { status: 400 });

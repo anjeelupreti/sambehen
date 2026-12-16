@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { randomUUID } from 'crypto';
 import { storeFile } from '@/lib/server/storage';
+import { verifiedStaff } from '@/lib/server/verify-session';
 
 /**
  * Game cover image upload.
@@ -25,6 +26,14 @@ const ALLOWED_TYPES: Record<string, string> = {
 const MAX_BYTES = 5 * 1024 * 1024;
 
 export async function POST(req: NextRequest) {
+  // Checked here as well as in middleware: an upload must never depend on
+  // a single gate further up.
+  const actor = await verifiedStaff();
+  if (!actor) return NextResponse.json({ error: 'Not signed in.' }, { status: 401 });
+  if (actor.role !== 'master') {
+    return NextResponse.json({ error: 'Only a master can change game images.' }, { status: 403 });
+  }
+
   try {
     const formData = await req.formData();
     const file = formData.get('file');
