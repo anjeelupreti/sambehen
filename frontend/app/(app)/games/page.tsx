@@ -94,6 +94,7 @@ export default async function GamesPage({
                 <SortableHeader column="name">Game</SortableHeader>
                 <SortableHeader column="code">Code</SortableHeader>
                 <SortableHeader column="category">Category</SortableHeader>
+                <TableHead>Links</TableHead>
                 <SortableHeader column="isActive">State</SortableHeader>
                 <SortableHeader column="createdAt">Added</SortableHeader>
                 <TableHead className="w-12">
@@ -104,7 +105,7 @@ export default async function GamesPage({
             <TableBody>
               {data.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-muted-foreground h-24 text-center">
+                  <TableCell colSpan={7} className="text-muted-foreground h-24 text-center">
                     No games match these filters.
                   </TableCell>
                 </TableRow>
@@ -112,20 +113,65 @@ export default async function GamesPage({
                 data.map((game) => (
                   <ClickableRow key={game.id} href={`/games/${game.id}`}>
                     <TableCell>
-                      <Link href={`/games/${game.id}`} className="font-medium hover:underline">
-                        {game.name}
-                      </Link>
-                      {game.description ? (
-                        <p className="text-muted-foreground max-w-md truncate text-xs">
-                          {game.description}
-                        </p>
-                      ) : null}
+                      <div className="flex items-center gap-3">
+                        {game.imageUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element -- staff-uploaded cover
+                          <img
+                            src={game.imageUrl}
+                            alt=""
+                            className="size-10 shrink-0 rounded-lg object-cover"
+                          />
+                        ) : (
+                          <span
+                            aria-hidden
+                            className="bg-muted text-muted-foreground grid size-10 shrink-0 place-items-center rounded-lg text-xs font-semibold"
+                          >
+                            {game.name.slice(0, 2).toUpperCase()}
+                          </span>
+                        )}
+                        <div className="min-w-0">
+                          <Link href={`/games/${game.id}`} className="font-medium hover:underline">
+                            {game.name}
+                          </Link>
+                          {game.description ? (
+                            <p className="text-muted-foreground max-w-md truncate text-xs">
+                              {game.description}
+                            </p>
+                          ) : null}
+                        </div>
+                      </div>
                     </TableCell>
                     <TableCell className="tabular text-muted-foreground text-sm">
                       {game.code}
                     </TableCell>
                     <TableCell className="text-muted-foreground text-sm">
                       {game.category ?? '—'}
+                    </TableCell>
+                    <TableCell className="text-sm">
+                      <div className="flex flex-col gap-0.5">
+                        {game.playUrl ? (
+                          <a
+                            href={game.playUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-primary hover:underline"
+                          >
+                            Player link
+                          </a>
+                        ) : (
+                          <span className="text-muted-foreground">No player link</span>
+                        )}
+                        {game.adminUrl ? (
+                          <a
+                            href={game.adminUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-primary hover:underline"
+                          >
+                            Back office
+                          </a>
+                        ) : null}
+                      </div>
                     </TableCell>
                     <TableCell>
                       {game.isActive ? (

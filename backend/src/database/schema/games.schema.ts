@@ -4,6 +4,7 @@ import {
   varchar,
   text,
   boolean,
+  integer,
   timestamp,
   index,
   uniqueIndex,
@@ -11,7 +12,8 @@ import {
 import { sql } from 'drizzle-orm';
 
 /**
- * Games that transactions are attributed to.
+ * Games that transactions are attributed to, and the catalogue players
+ * browse in their app, each with the link that opens or downloads it.
  *
  * Drives the dashboard's "top game by debit" and "top game by credit"
  * metrics, so a transaction's gameId is what makes those aggregates
@@ -29,6 +31,12 @@ export const games = pgTable(
     category: varchar('category', { length: 80 }),
     description: text('description'),
     imageUrl: varchar('image_url', { length: 2000 }),
+    /** Where players go to play or download it. Shown in the player app. */
+    playUrl: varchar('play_url', { length: 2000 }),
+    /** The operator's own back office for the game. Masters only; never sent to players. */
+    adminUrl: varchar('admin_url', { length: 2000 }),
+    /** Position in the players' list, lowest first. */
+    sortOrder: integer('sort_order').notNull().default(0),
 
     isActive: boolean('is_active').notNull().default(true),
 

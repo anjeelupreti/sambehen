@@ -1,6 +1,6 @@
-import { Injectable } from '@nestjs/common';
-import { eq, SQL } from 'drizzle-orm';
-import { AuthRealm, SortOrder } from '@common/constants/app.constants';
+import { Inject, Injectable } from '@nestjs/common';
+import { and, asc, eq, isNull, SQL } from 'drizzle-orm';
+import { AuthRealm, SortOrder, StaffRole } from '@common/constants/app.constants';
 import { ErrorCode } from '@common/constants/error-codes';
 import {
   ResourceConflictException,
@@ -8,10 +8,17 @@ import {
 } from '@common/exceptions/business.exception';
 import { IPaginatedResult } from '@common/interfaces/pagination.interface';
 import { ICurrentStaff } from '@common/interfaces/auth.interface';
+import { DRIZZLE_PROVIDER, DrizzleDB } from '@database/database.provider';
 import { GameRepository } from '@database/repositories/game.repository';
 import { games, Game } from '@database/schema/games.schema';
 import { AuditService } from '@shared/audit/audit.service';
-import { CreateGameDto, UpdateGameDto, GameFilterDto, GameResponseDto } from './dto/game.dto';
+import {
+  CreateGameDto,
+  UpdateGameDto,
+  GameFilterDto,
+  GameResponseDto,
+  PlayerGameDto,
+} from './dto/game.dto';
 
 /**
  * Game catalogue.
@@ -24,6 +31,7 @@ import { CreateGameDto, UpdateGameDto, GameFilterDto, GameResponseDto } from './
 @Injectable()
 export class GamesService {
   constructor(
+    @Inject(DRIZZLE_PROVIDER) private readonly db: DrizzleDB,
     private readonly gameRepository: GameRepository,
     private readonly auditService: AuditService,
   ) {}
@@ -38,10 +46,13 @@ export class GamesService {
 
     const created = await this.gameRepository.create({ ...dto, createdByStaffId: actor.id });
     await this.audit(actor, 'game.create', created.id, undefined, { ...dto });
-    return this.toResponse(created);
+    return this.toResponse(created, actor);
   }
 
-  async findAll(filters: GameFilterDto): Promise<IPaginatedResult<GameResponseDto>> {
+  async findAll(
+    actor: ICurrentStaff,
+    filters: GameFilterDto,
+  ): Promise<IPaginatedResult<GameResponseDto>> {
     const conditions: SQL[] = [];
     if (filters.isActive !== undefined) conditions.push(eq(games.isActive, filters.isActive));
     if (filters.category) conditions.push(eq(games.category, filters.category));
@@ -50,14 +61,14 @@ export class GamesService {
       conditions,
       searchColumns: this.gameRepository.searchColumns,
       sortableColumns: this.gameRepository.sortableColumns,
-      defaultSort: { column: games.name, order: SortOrder.ASC },
+      defaultSort: { column: games.sortOrder, order: SortOrder.ASC },
     });
 
-    return { ...result, data: result.data.map((row) => this.toResponse(row)) };
+    return { ...result, data: result.data.map((row) => this.toResponse(row, actor)) };
   }
 
-  async findOne(id: string): Promise<GameResponseDto> {
-    return this.toResponse(await this.require(id));
+  async findOne(actor: ICurrentStaff, id: string): Promise<GameResponseDto> {
+    return this.toResponse(await this.require(id), actor);
   }
 
   async update(actor: ICurrentStaff, id: string, dto: UpdateGameDto): Promise<GameResponseDto> {
@@ -72,7 +83,7 @@ export class GamesService {
       { ...dto },
     );
 
-    return this.toResponse(updated as Game);
+    return this.toResponse(updated as Game, actor);
   }
 
   /**
@@ -116,7 +127,24 @@ export class GamesService {
     });
   }
 
-  private toResponse(game: Game): GameResponseDto {
+  /** Active games for the players' app, in the master's order. */
+  async forPlayers(): Promise<PlayerGameDto[]> {
+    return this.db
+      .select({
+        id: games.id,
+        name: games.name,
+        category: games.category,
+        description: games.description,
+        imageUrl: games.imageUrl,
+        playUrl: games.playUrl,
+      })
+      .from(games)
+      .where(and(eq(games.isActive, true), isNull(games.deletedAt)))
+      .orderBy(asc(games.sortOrder), asc(games.name));
+  }
+
+  /** The back-office link is the master's alone; other staff get null. */
+  private toResponse(game: Game, actor: ICurrentStaff): GameResponseDto {
     return {
       id: game.id,
       name: game.name,
@@ -124,6 +152,9 @@ export class GamesService {
       category: game.category,
       description: game.description,
       imageUrl: game.imageUrl,
+      playUrl: game.playUrl,
+      adminUrl: actor.role === StaffRole.MASTER ? game.adminUrl : null,
+      sortOrder: game.sortOrder,
       isActive: game.isActive,
       createdAt: game.createdAt,
     };

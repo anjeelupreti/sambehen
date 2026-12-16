@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
+  Gamepad2Icon,
   LayoutDashboardIcon,
   MessageSquareIcon,
   TrophyIcon,
@@ -15,6 +16,7 @@ import { cn } from '@/lib/utils';
 
 const ITEMS: { href: string; label: string; icon: LucideIcon }[] = [
   { href: '/customer', label: 'Home', icon: LayoutDashboardIcon },
+  { href: '/customer/games', label: 'Games', icon: Gamepad2Icon },
   { href: '/customer/wins', label: 'Wins', icon: TrophyIcon },
   { href: '/customer/messages', label: 'Messages', icon: MessageSquareIcon },
   { href: '/customer/profile', label: 'Profile', icon: UserIcon },
@@ -77,7 +79,7 @@ export function PortalBottomNav() {
       aria-label="Portal"
       className="fixed inset-x-0 bottom-0 z-20 border-t-2 border-[#ffd23f]/35 bg-[linear-gradient(180deg,#3a138f_0%,#1f0858_100%)] pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_16px_-6px_rgb(0_0_0/0.6)] md:hidden"
     >
-      <ul className="mx-auto grid h-16 max-w-md grid-cols-4">
+      <ul className="mx-auto grid h-16 max-w-md grid-cols-5">
         {ITEMS.map(({ href, label, icon: Icon }) => {
           const active = isActive(pathname, href);
           return (

@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
-import { GamesController } from './games.controller';
+import { GamesController, PlayerGamesController } from './games.controller';
 import { GamesService } from './games.service';
 import { GameRepository } from '@database/repositories/game.repository';
 
 @Module({
-  controllers: [GamesController],
+  controllers: [GamesController, PlayerGamesController],
   providers: [GamesService, GameRepository],
   exports: [GamesService, GameRepository],
 })

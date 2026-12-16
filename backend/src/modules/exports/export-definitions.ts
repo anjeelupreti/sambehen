@@ -158,8 +158,8 @@ export class ExportDefinitions implements OnModuleInit {
         { header: 'Active', path: 'isActive', format: 'boolean' },
         { header: 'Created', path: 'createdAt', format: 'datetime' },
       ],
-      fetch: async (_actor, filters, page) =>
-        (await this.gamesService.findAll(asPage(filters, page) as never)).data,
+      fetch: async (actor, filters, page) =>
+        (await this.gamesService.findAll(actor, asPage(filters, page) as never)).data,
     });
   }
 

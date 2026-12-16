@@ -2,12 +2,12 @@
 import { cn } from '@/lib/utils';
 
 const TONES = [
-  'from-[#1d3a8f] to-[#0f1a3d]',
-  'from-[#6b1f3a] to-[#2a0d1a]',
-  'from-[#0f5a4a] to-[#06261f]',
-  'from-[#5a3a0f] to-[#261806]',
-  'from-[#3f1f7a] to-[#170b30]',
-  'from-[#0f4a6b] to-[#061f2e]',
+  'bg-[linear-gradient(140deg,#ff5fa2_0%,#a3127a_100%)]',
+  'bg-[linear-gradient(140deg,#3ec9ff_0%,#2a4fd6_100%)]',
+  'bg-[linear-gradient(140deg,#ffb23e_0%,#e2481b_100%)]',
+  'bg-[linear-gradient(140deg,#4fe08a_0%,#0f8a7a_100%)]',
+  'bg-[linear-gradient(140deg,#b07bff_0%,#5a1fc4_100%)]',
+  'bg-[linear-gradient(140deg,#ffd84a_0%,#d68a00_100%)]',
 ];
 
 function tone(name: string) {
@@ -36,7 +36,7 @@ export function GameMark({
     <span
       aria-hidden
       className={cn(
-        'font-display relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl text-sm text-gold ring-1 ring-gold/25',
+        'font-display text-3d-white relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl text-sm ring-1 ring-white/20',
         tone(label),
         className,
       )}

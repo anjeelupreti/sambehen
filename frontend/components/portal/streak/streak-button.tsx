@@ -14,7 +14,7 @@ export function StreakButton() {
       type="button"
       onClick={() => setCalendarOpen(true)}
       aria-label={`${status.streakLength}-day streak${status.checkedInToday ? '' : ', not checked in today'}. Open streak calendar`}
-      className="focus-visible:ring-ring/70 flex h-9 items-center gap-1 rounded-full border-2 border-[#ffd23f]/40 bg-black/25 pr-3 pl-1.5 outline-none focus-visible:ring-[3px]"
+      className="focus-visible:ring-ring/70 flex h-9 shrink-0 items-center gap-1 rounded-full border-2 border-[#ffd23f]/40 bg-black/25 pr-3 pl-1.5 outline-none focus-visible:ring-[3px]"
     >
       <Flame art={flame} lit={status.checkedInToday} className="size-6" />
       <span

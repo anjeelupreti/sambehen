@@ -5,39 +5,38 @@ import { DrizzleDB } from '../database.provider';
 import { games, transactions, Customer } from '../schema';
 
 /**
- * Demo games. Neutral titles on purpose: the product serves gaming
- * operators, but the demo should not read as a casino.
+ * The operator's games, in the order players see them, with the link each
+ * one opens. A game with no link yet shows in the app without a play
+ * button until the master adds one. `adminUrl` is the operator's own back
+ * office and only ever reaches masters.
  */
+const SWEEPS = 'sweepstakes';
 const GAMES = [
+  { code: 'MILKYWAY', name: 'Milkyway', playUrl: 'https://share.google/pQkfldK4tLF9mLnIv' },
+  { code: 'ORIONSTAR', name: 'Orionstar', playUrl: null },
+  { code: 'JUWA', name: 'Juwa', playUrl: 'https://share.google/wQaufkeiOTLUPoc1v' },
   {
-    code: 'GAME-001',
-    name: 'Ocean Quest',
-    category: 'adventure',
-    isActive: true,
-    description: 'Underwater adventure game',
+    code: 'FIREKIRIN',
+    name: 'Fire Kirin',
+    playUrl: 'https://firekirin.com/download-fire-kirin-app.html',
+    adminUrl: 'https://checkmycasino.com/?i=1',
   },
-  {
-    code: 'GAME-002',
-    name: 'Puzzle Rush',
-    category: 'puzzle',
-    isActive: true,
-    description: 'Fast-paced puzzle game',
-  },
-  {
-    code: 'GAME-003',
-    name: 'Turbo Kart',
-    category: 'racing',
-    isActive: true,
-    description: 'Arcade racing game',
-  },
-  {
-    code: 'GAME-004',
-    name: 'Star Arena',
-    category: 'arena',
-    isActive: true,
-    description: 'Team arena game',
-  },
-];
+  { code: 'VBLINK', name: 'Vblink', playUrl: null },
+  { code: 'GAMEVAULT', name: 'Game Vault', playUrl: 'https://share.google/YlXJjZ0ihzPk87mJT' },
+  { code: 'RIVERSWEEPS', name: 'River Sweeps', playUrl: null },
+  { code: 'BLUEDRAGON', name: 'Blue Dragon', playUrl: 'https://share.google/1NoiQdKByVw1aER1x' },
+  { code: 'VEGASSWEEPS', name: 'Vegas Sweeps', playUrl: 'https://share.google/ktdkA9msqIbe0FZDw' },
+  { code: 'MRALLINONE', name: 'Mr All In One', playUrl: 'https://www.mrallinone777.com/' },
+  { code: 'CASHFRENZY', name: 'Cash Frenzy', playUrl: 'http://www.cashfrenzy777.com/' },
+  { code: 'VEGASROLL', name: 'Vegas Roll', playUrl: 'https://www.vegas-roll.com/' },
+].map((game, index) => ({
+  adminUrl: null as string | null,
+  ...game,
+  category: SWEEPS,
+  description: null as string | null,
+  isActive: true,
+  sortOrder: (index + 1) * 10,
+}));
 
 /**
  * Codes the demo games were first seeded under. A database seeded before
@@ -49,6 +48,11 @@ const RENAMED_CODES: [from: string, to: string][] = [
   ['SLOT-002', 'GAME-002'],
   ['TABL-001', 'GAME-003'],
   ['LIVE-001', 'GAME-004'],
+  // The four placeholder games became real ones, keeping their history.
+  ['GAME-001', 'MILKYWAY'],
+  ['GAME-002', 'FIREKIRIN'],
+  ['GAME-003', 'GAMEVAULT'],
+  ['GAME-004', 'JUWA'],
 ];
 
 /**
@@ -105,7 +109,14 @@ export async function seedGamesAndTransactions(
   for (const game of GAMES) {
     const updated = await db
       .update(games)
-      .set({ name: game.name, category: game.category, description: game.description })
+      .set({
+        name: game.name,
+        category: game.category,
+        description: game.description,
+        playUrl: game.playUrl,
+        adminUrl: game.adminUrl,
+        sortOrder: game.sortOrder,
+      })
       .where(and(eq(games.code, game.code), isNull(games.deletedAt)))
       .returning({ id: games.id });
     if (updated.length === 0) await db.insert(games).values(game);

@@ -955,6 +955,23 @@ export interface paths {
     patch: operations['GamesController_update'];
     trace?: never;
   };
+  '/api/me/games': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Active games, in the order the master set, with their play links */
+    get: operations['PlayerGamesController_list'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/team/transactions': {
     parameters: {
       query?: never;
@@ -3076,6 +3093,10 @@ export interface components {
       category: string | null;
       description: string | null;
       imageUrl: string | null;
+      playUrl: string | null;
+      /** @description Masters only; null for other staff. */
+      adminUrl: string | null;
+      sortOrder: number;
       isActive: boolean;
       /** Format: date-time */
       createdAt: string;
@@ -3095,6 +3116,12 @@ export interface components {
       category?: string;
       description?: string;
       imageUrl?: string;
+      /** @description Where players go to play or download it. Empty clears it. */
+      playUrl?: string | null;
+      /** @description The operator's back office for the game. Masters only. Empty clears it. */
+      adminUrl?: string | null;
+      /** @description Position in the players’ list, lowest first. */
+      sortOrder?: number;
     };
     UpdateGameDto: {
       name?: string;
@@ -3102,8 +3129,23 @@ export interface components {
       category?: string;
       description?: string;
       imageUrl?: string;
+      /** @description Where players go to play or download it. Empty clears it. */
+      playUrl?: string | null;
+      /** @description The operator's back office for the game. Masters only. Empty clears it. */
+      adminUrl?: string | null;
+      /** @description Position in the players’ list, lowest first. */
+      sortOrder?: number;
       /** @description Inactive games are rejected for new transactions but keep their history. */
       isActive?: boolean;
+    };
+    PlayerGameDto: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+      category: string | null;
+      description: string | null;
+      imageUrl: string | null;
+      playUrl: string | null;
     };
     /** @enum {string} */
     TransactionType: 'debit' | 'credit';
@@ -7176,6 +7218,8 @@ export interface operations {
     parameters: {
       query?: {
         limit?: number;
+        /** @description Only cash-outs: money paid out to the player, corrections left out. */
+        cashOutsOnly?: boolean;
       };
       header?: never;
       path?: never;
@@ -7624,8 +7668,8 @@ export interface operations {
         limit?: number;
         /** @description Free-text search. Matched case-insensitively across the searchable columns of the resource; LIKE wildcards in the term are escaped. */
         search?: string;
-        /** @description Sortable columns: name, code, category, isActive, createdAt. */
-        sortBy?: 'name' | 'code' | 'category' | 'isActive' | 'createdAt';
+        /** @description Sortable columns: name, code, category, isActive, sortOrder, createdAt. */
+        sortBy?: 'name' | 'code' | 'category' | 'isActive' | 'sortOrder' | 'createdAt';
         /** @description Sort direction. Allowed values: `asc`, `desc`. */
         sortOrder?: components['schemas']['SortOrder'];
         /** @description Inclusive lower bound (ISO 8601). Ignored when lastNDays is supplied. */
@@ -7911,6 +7955,37 @@ export interface operations {
       };
       /** @description Validation failed, or a business rule rejected semantically valid input */
       422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'];
+        };
+      };
+    };
+  };
+  PlayerGamesController_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Request completed successfully */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiResponseDto'] & {
+            data?: components['schemas']['PlayerGameDto'][];
+          };
+        };
+      };
+      /** @description Missing, expired or invalid access token */
+      401: {
         headers: {
           [name: string]: unknown;
         };

@@ -1,11 +1,12 @@
 import { Controller, Get, Post, Patch, Delete, Body, Param, Query } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam } from '@nestjs/swagger';
 import { StaffRole } from '@common/constants/app.constants';
-import { TeamAuth } from '@common/decorators/composite-auth.decorator';
+import { CustomerAuth, TeamAuth } from '@common/decorators/composite-auth.decorator';
 import { CurrentStaff } from '@common/decorators/auth.decorators';
 import { ResponseMessage } from '@common/decorators/response-message.decorator';
 import { ParseUUIDPipe } from '@common/pipes/parse-uuid.pipe';
 import {
+  ApiOkArray,
   ApiOkData,
   ApiOkList,
   ApiCreatedData,
@@ -15,7 +16,13 @@ import {
 import { ICurrentStaff } from '@common/interfaces/auth.interface';
 import { IPaginatedResult } from '@common/interfaces/pagination.interface';
 import { GamesService } from './games.service';
-import { CreateGameDto, UpdateGameDto, GameFilterDto, GameResponseDto } from './dto/game.dto';
+import {
+  CreateGameDto,
+  UpdateGameDto,
+  GameFilterDto,
+  GameResponseDto,
+  PlayerGameDto,
+} from './dto/game.dto';
 
 /**
  * Game catalogue.
@@ -51,8 +58,11 @@ export class GamesController {
   })
   @ApiOkList(GameResponseDto)
   @ApiErrors(401, 422)
-  findAll(@Query() filters: GameFilterDto): Promise<IPaginatedResult<GameResponseDto>> {
-    return this.gamesService.findAll(filters);
+  findAll(
+    @CurrentStaff() actor: ICurrentStaff,
+    @Query() filters: GameFilterDto,
+  ): Promise<IPaginatedResult<GameResponseDto>> {
+    return this.gamesService.findAll(actor, filters);
   }
 
   @Get(':id')
@@ -61,8 +71,11 @@ export class GamesController {
   @ApiOperation({ summary: 'Get a game' })
   @ApiOkData(GameResponseDto)
   @ApiErrors(401, 404)
-  findOne(@Param('id', ParseUUIDPipe) id: string): Promise<GameResponseDto> {
-    return this.gamesService.findOne(id);
+  findOne(
+    @CurrentStaff() actor: ICurrentStaff,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<GameResponseDto> {
+    return this.gamesService.findOne(actor, id);
   }
 
   @Patch(':id')
@@ -99,5 +112,22 @@ export class GamesController {
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<null> {
     return this.gamesService.remove(actor, id);
+  }
+}
+
+/** The games players browse in their app, with the link to each. */
+@ApiTags('Customer Portal')
+@Controller('me/games')
+@CustomerAuth()
+export class PlayerGamesController {
+  constructor(private readonly gamesService: GamesService) {}
+
+  @Get()
+  @ResponseMessage('Games retrieved successfully')
+  @ApiOperation({ summary: 'Active games, in the order the master set, with their play links' })
+  @ApiOkArray(PlayerGameDto)
+  @ApiErrors(401)
+  list(): Promise<PlayerGameDto[]> {
+    return this.gamesService.forPlayers();
   }
 }

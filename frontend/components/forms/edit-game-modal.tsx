@@ -22,6 +22,9 @@ export function EditGameModal({
     category: game.category ?? '',
     description: game.description ?? '',
     imageUrl: game.imageUrl ?? '',
+    playUrl: game.playUrl ?? '',
+    adminUrl: game.adminUrl ?? '',
+    sortOrder: String(game.sortOrder ?? 0),
     isActive: game.isActive,
   });
 
@@ -34,6 +37,9 @@ export function EditGameModal({
         category: game.category ?? '',
         description: game.description ?? '',
         imageUrl: game.imageUrl ?? '',
+        playUrl: game.playUrl ?? '',
+        adminUrl: game.adminUrl ?? '',
+        sortOrder: String(game.sortOrder ?? 0),
         isActive: game.isActive,
       });
       clearFieldErrors();
@@ -65,6 +71,10 @@ export function EditGameModal({
           category: form.category.trim() || undefined,
           description: form.description.trim() || undefined,
           imageUrl: form.imageUrl.trim() || undefined,
+          // Sent even when empty, so clearing a link removes it.
+          playUrl: form.playUrl.trim(),
+          adminUrl: form.adminUrl.trim(),
+          sortOrder: form.sortOrder.trim() ? Number(form.sortOrder) : undefined,
           isActive: form.isActive,
         });
         if (result.ok) close(false);
@@ -90,6 +100,41 @@ export function EditGameModal({
         error={fieldErrors.category}
         hint="e.g. slots, table, live, sports, lottery, arcade"
       />
+
+      <TextField
+        name="playUrl"
+        label="Player link"
+        type="url"
+        placeholder="https://"
+        maxLength={2000}
+        value={form.playUrl}
+        onChange={(v) => set('playUrl', v)}
+        error={fieldErrors.playUrl}
+        hint="Opens when players tap Play in their app. Leave empty until there is one."
+      />
+
+      <div className="grid gap-4 sm:grid-cols-[1fr_8rem]">
+        <TextField
+          name="adminUrl"
+          label="Back-office link"
+          type="url"
+          placeholder="https://"
+          maxLength={2000}
+          value={form.adminUrl}
+          onChange={(v) => set('adminUrl', v)}
+          error={fieldErrors.adminUrl}
+          hint="Only masters see this."
+        />
+        <TextField
+          name="sortOrder"
+          label="Position"
+          inputMode="numeric"
+          value={form.sortOrder}
+          onChange={(v) => set('sortOrder', v)}
+          error={fieldErrors.sortOrder}
+          hint="Lower shows first."
+        />
+      </div>
 
       <div className="grid gap-2">
         <label className="text-sm font-medium leading-none">Game Image</label>

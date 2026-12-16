@@ -16,6 +16,9 @@ const EMPTY = {
   category: '',
   description: '',
   imageUrl: '',
+  playUrl: '',
+  adminUrl: '',
+  sortOrder: '',
 };
 
 export function NewGameModal({ actorRole }: { actorRole: StaffRole }) {
@@ -60,6 +63,9 @@ export function NewGameModal({ actorRole }: { actorRole: StaffRole }) {
             category: form.category.trim() || undefined,
             description: form.description.trim() || undefined,
             imageUrl: form.imageUrl.trim() || undefined,
+            playUrl: form.playUrl.trim() || undefined,
+            adminUrl: form.adminUrl.trim() || undefined,
+            sortOrder: form.sortOrder.trim() ? Number(form.sortOrder) : undefined,
           });
           if (result.ok) close(false);
         }}
@@ -96,6 +102,41 @@ export function NewGameModal({ actorRole }: { actorRole: StaffRole }) {
           error={fieldErrors.category}
           hint="e.g. slots, table, live, sports, lottery, arcade"
         />
+
+        <TextField
+          name="playUrl"
+          label="Player link"
+          type="url"
+          placeholder="https://"
+          maxLength={2000}
+          value={form.playUrl}
+          onChange={(v) => set('playUrl', v)}
+          error={fieldErrors.playUrl}
+          hint="Opens when players tap Play in their app. Leave empty until there is one."
+        />
+
+        <div className="grid gap-4 sm:grid-cols-[1fr_8rem]">
+          <TextField
+            name="adminUrl"
+            label="Back-office link"
+            type="url"
+            placeholder="https://"
+            maxLength={2000}
+            value={form.adminUrl}
+            onChange={(v) => set('adminUrl', v)}
+            error={fieldErrors.adminUrl}
+            hint="Only masters see this."
+          />
+          <TextField
+            name="sortOrder"
+            label="Position"
+            inputMode="numeric"
+            value={form.sortOrder}
+            onChange={(v) => set('sortOrder', v)}
+            error={fieldErrors.sortOrder}
+            hint="Lower shows first."
+          />
+        </div>
 
         <div className="grid gap-2">
           <label className="text-sm font-medium leading-none">Game Image</label>

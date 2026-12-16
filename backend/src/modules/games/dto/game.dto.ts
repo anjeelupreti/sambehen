@@ -4,15 +4,26 @@ import {
   IsOptional,
   IsBoolean,
   IsIn,
+  IsInt,
+  IsUrl,
+  Max,
+  Min,
   MinLength,
   MaxLength,
   Matches,
 } from 'class-validator';
-import { Transform } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import { BaseFilterDto } from '@common/dto/base-filter.dto';
 
 /** Sortable columns for the games list. Documented so clients see the set. */
-export const GAME_SORT_FIELDS = ['name', 'code', 'category', 'isActive', 'createdAt'] as const;
+export const GAME_SORT_FIELDS = [
+  'name',
+  'code',
+  'category',
+  'isActive',
+  'sortOrder',
+  'createdAt',
+] as const;
 
 /**
  * Suggested categories. Not enforced as an enum: operators add their own
@@ -73,6 +84,44 @@ export class CreateGameDto {
   @MaxLength(2000)
   @IsOptional()
   imageUrl?: string;
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    maxLength: 2000,
+    description: 'Where players go to play or download it. Empty clears it.',
+  })
+  @Transform(({ value }) => (value === '' ? null : value))
+  @IsOptional()
+  @IsUrl(
+    { protocols: ['http', 'https'], require_protocol: true },
+    { message: 'Enter a full link starting with https://' },
+  )
+  @MaxLength(2000)
+  playUrl?: string | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    maxLength: 2000,
+    description: "The operator's back office for the game. Masters only. Empty clears it.",
+  })
+  @Transform(({ value }) => (value === '' ? null : value))
+  @IsOptional()
+  @IsUrl(
+    { protocols: ['http', 'https'], require_protocol: true },
+    { message: 'Enter a full link starting with https://' },
+  )
+  @MaxLength(2000)
+  adminUrl?: string | null;
+
+  @ApiPropertyOptional({ description: 'Position in the players’ list, lowest first.' })
+  @Type(() => Number)
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(9999)
+  sortOrder?: number;
 }
 
 export class UpdateGameDto {
@@ -103,6 +152,44 @@ export class UpdateGameDto {
   @MaxLength(2000)
   @IsOptional()
   imageUrl?: string;
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    maxLength: 2000,
+    description: 'Where players go to play or download it. Empty clears it.',
+  })
+  @Transform(({ value }) => (value === '' ? null : value))
+  @IsOptional()
+  @IsUrl(
+    { protocols: ['http', 'https'], require_protocol: true },
+    { message: 'Enter a full link starting with https://' },
+  )
+  @MaxLength(2000)
+  playUrl?: string | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    maxLength: 2000,
+    description: "The operator's back office for the game. Masters only. Empty clears it.",
+  })
+  @Transform(({ value }) => (value === '' ? null : value))
+  @IsOptional()
+  @IsUrl(
+    { protocols: ['http', 'https'], require_protocol: true },
+    { message: 'Enter a full link starting with https://' },
+  )
+  @MaxLength(2000)
+  adminUrl?: string | null;
+
+  @ApiPropertyOptional({ description: 'Position in the players’ list, lowest first.' })
+  @Type(() => Number)
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(9999)
+  sortOrder?: number;
 
   @ApiPropertyOptional({
     description: 'Inactive games are rejected for new transactions but keep their history.',
@@ -154,9 +241,39 @@ export class GameResponseDto {
   @ApiProperty({ type: String, nullable: true })
   imageUrl!: string | null;
 
+  @ApiProperty({ type: String, nullable: true })
+  playUrl!: string | null;
+
+  @ApiProperty({ type: String, nullable: true, description: 'Masters only; null for other staff.' })
+  adminUrl!: string | null;
+
+  @ApiProperty()
+  sortOrder!: number;
+
   @ApiProperty()
   isActive!: boolean;
 
   @ApiProperty({ format: 'date-time' })
   createdAt!: Date;
+}
+
+/** A game as players see it in their app: no codes, no back-office link. */
+export class PlayerGameDto {
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+
+  @ApiProperty()
+  name!: string;
+
+  @ApiProperty({ type: String, nullable: true })
+  category!: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  description!: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  imageUrl!: string | null;
+
+  @ApiProperty({ type: String, nullable: true })
+  playUrl!: string | null;
 }

@@ -75,7 +75,7 @@ export default async function CustomerLayout({ children }: { children: React.Rea
             <div className={`${display.variable} flex min-h-svh flex-col`}>
               <SkipLink />
               <header className="sticky top-0 z-10 border-b-2 border-[#ffd23f]/35 bg-[linear-gradient(180deg,#4a1bb0_0%,#2a0d72_100%)] shadow-[0_6px_16px_-6px_rgb(0_0_0/0.6)]">
-                <div className="mx-auto flex h-14 w-full max-w-3xl items-center justify-between gap-2 px-4 sm:px-6">
+                <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-2 px-4 sm:px-6">
                   <Link href="/customer" className="rounded">
                     <Logo />
                   </Link>

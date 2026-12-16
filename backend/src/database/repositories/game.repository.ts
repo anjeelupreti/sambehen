@@ -21,6 +21,7 @@ export class GameRepository extends BaseRepository<typeof games> {
       code: games.code,
       category: games.category,
       isActive: games.isActive,
+      sortOrder: games.sortOrder,
       createdAt: games.createdAt,
     };
   }
