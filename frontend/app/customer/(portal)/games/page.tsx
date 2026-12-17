@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element -- game covers come from staff uploads */
+/* eslint-disable @next/next/no-img-element -- game art comes from staff uploads */
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ExternalLinkIcon, MessageSquareIcon } from 'lucide-react';
@@ -14,9 +14,10 @@ type PlayerGame = components['schemas']['PlayerGameDto'];
 export const metadata: Metadata = { title: 'Games' };
 
 /**
- * The operator's games, in the master's order. Play opens the game's own
- * link (an app download or a web lobby) outside the app; a game without a
- * link yet points the player to their store instead.
+ * The operator's games, one per row in the master's order: the game's
+ * mark and name, a swipeable row of its screenshots, then Play. Play opens
+ * the game's own link (an app download or a web lobby) outside the app; a
+ * game without a link yet points the player to their store instead.
  */
 export default async function GamesPage() {
   const games = await customerGet<PlayerGame[]>('/me/games').catch(() => [] as PlayerGame[]);
@@ -30,27 +31,53 @@ export default async function GamesPage() {
           No games yet
         </p>
       ) : (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <ul className="space-y-4">
           {games.map((game) => (
-            <li key={game.id} className="game-panel flex flex-col overflow-hidden rounded-2xl">
-              <div className="relative aspect-square">
-                {game.imageUrl ? (
-                  <img
-                    src={game.imageUrl}
-                    alt=""
-                    loading="lazy"
-                    className="size-full object-cover"
-                  />
-                ) : (
-                  <GameMark name={game.name} className="size-full rounded-none text-4xl ring-0" />
-                )}
+            <li key={game.id} className="game-panel overflow-hidden rounded-2xl">
+              <div className="flex items-center gap-3 p-4">
+                <GameMark
+                  name={game.name}
+                  src={game.imageUrl}
+                  className="size-14 rounded-2xl text-lg"
+                />
+                <div className="min-w-0">
+                  <h2 className="font-display text-3d-white truncate text-2xl leading-tight">
+                    {game.name}
+                  </h2>
+                  {game.description && (
+                    <p className="text-muted-foreground line-clamp-2 text-sm">{game.description}</p>
+                  )}
+                </div>
               </div>
-              <div className="flex flex-1 flex-col gap-2 p-3">
-                <h2 className="font-display text-3d-white truncate text-lg leading-tight">
-                  {game.name}
-                </h2>
+
+              {game.screenshots.length > 0 && (
+                <ul
+                  aria-label={`${game.name} screenshots`}
+                  className="flex snap-x snap-mandatory scroll-px-4 gap-2 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                >
+                  {game.screenshots.map((src, index) => (
+                    <li
+                      key={src}
+                      className={
+                        game.screenshots.length === 1
+                          ? 'w-full shrink-0'
+                          : 'w-[86%] shrink-0 snap-start sm:w-[calc(50%-4px)]'
+                      }
+                    >
+                      <img
+                        src={src}
+                        alt={`${game.name} screenshot ${index + 1}`}
+                        loading="lazy"
+                        className="aspect-video w-full rounded-xl object-cover ring-1 ring-white/10"
+                      />
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <div className="p-4">
                 {game.playUrl ? (
-                  <Button asChild size="sm" className="mt-auto w-full">
+                  <Button asChild className="w-full">
                     <a
                       href={game.playUrl}
                       target="_blank"
@@ -58,13 +85,13 @@ export default async function GamesPage() {
                       aria-label={`Play ${game.name} (opens outside the app)`}
                     >
                       Play
-                      <ExternalLinkIcon className="size-3.5" aria-hidden />
+                      <ExternalLinkIcon className="size-4" aria-hidden />
                     </a>
                   </Button>
                 ) : (
-                  <Button asChild size="sm" variant="outline" className="mt-auto w-full">
+                  <Button asChild variant="outline" className="w-full">
                     <Link href="/customer/messages">
-                      <MessageSquareIcon className="size-3.5" aria-hidden />
+                      <MessageSquareIcon className="size-4" aria-hidden />
                       Ask your store
                     </Link>
                   </Button>

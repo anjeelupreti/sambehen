@@ -13,6 +13,8 @@ export interface GameInput {
   category?: string;
   description?: string;
   imageUrl?: string;
+  /** Shown under the game in the players' list, in order. */
+  screenshots?: string[];
   /** Where players go to play or download it. Empty clears it. */
   playUrl?: string;
   /** The operator's back office for the game. Masters only. Empty clears it. */

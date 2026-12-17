@@ -136,6 +136,7 @@ export class GamesService {
         category: games.category,
         description: games.description,
         imageUrl: games.imageUrl,
+        screenshots: games.screenshots,
         playUrl: games.playUrl,
         isFeatured: games.isFeatured,
       })
@@ -153,6 +154,7 @@ export class GamesService {
       category: game.category,
       description: game.description,
       imageUrl: game.imageUrl,
+      screenshots: game.screenshots,
       playUrl: game.playUrl,
       adminUrl: actor.role === StaffRole.MASTER ? game.adminUrl : null,
       sortOrder: game.sortOrder,

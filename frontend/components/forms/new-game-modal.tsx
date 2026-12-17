@@ -8,6 +8,7 @@ import { FormModal } from '@/components/forms/form-modal';
 import { TextField } from '@/components/forms/form-field';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { ScreenshotsField } from '@/components/forms/screenshots-field';
 import { useAction } from '@/hooks/use-action';
 import type { StaffRole } from '@/lib/types';
 
@@ -21,6 +22,7 @@ const EMPTY = {
   adminUrl: '',
   sortOrder: '',
   isFeatured: false,
+  screenshots: [] as string[],
 };
 
 export function NewGameModal({ actorRole }: { actorRole: StaffRole }) {
@@ -69,6 +71,7 @@ export function NewGameModal({ actorRole }: { actorRole: StaffRole }) {
             adminUrl: form.adminUrl.trim() || undefined,
             sortOrder: form.sortOrder.trim() ? Number(form.sortOrder) : undefined,
             isFeatured: form.isFeatured,
+            screenshots: form.screenshots,
           });
           if (result.ok) close(false);
         }}
@@ -183,6 +186,12 @@ export function NewGameModal({ actorRole }: { actorRole: StaffRole }) {
             </div>
           </div>
         </div>
+
+        <ScreenshotsField
+          value={form.screenshots}
+          onChange={(next) => set('screenshots', next)}
+          error={fieldErrors.screenshots}
+        />
 
         <TextField
           name="description"

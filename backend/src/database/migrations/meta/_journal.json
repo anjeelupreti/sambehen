@@ -169,6 +169,13 @@
       "when": 1797420352965,
       "tag": "0023_featured_games",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797499441827,
+      "tag": "0024_game_screenshots",
+      "breakpoints": true
     }
   ]
 }

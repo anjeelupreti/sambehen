@@ -6,6 +6,7 @@ import { FormModal } from '@/components/forms/form-modal';
 import { TextField } from '@/components/forms/form-field';
 import { useAction } from '@/hooks/use-action';
 import { Label } from '@/components/ui/label';
+import { ScreenshotsField } from '@/components/forms/screenshots-field';
 import type { Game } from '@/lib/types';
 
 export function EditGameModal({
@@ -25,6 +26,7 @@ export function EditGameModal({
     playUrl: game.playUrl ?? '',
     adminUrl: game.adminUrl ?? '',
     sortOrder: String(game.sortOrder ?? 0),
+    screenshots: game.screenshots ?? [],
     isFeatured: game.isFeatured,
     isActive: game.isActive,
   });
@@ -41,6 +43,7 @@ export function EditGameModal({
         playUrl: game.playUrl ?? '',
         adminUrl: game.adminUrl ?? '',
         sortOrder: String(game.sortOrder ?? 0),
+        screenshots: game.screenshots ?? [],
         isFeatured: game.isFeatured,
         isActive: game.isActive,
       });
@@ -77,6 +80,7 @@ export function EditGameModal({
           playUrl: form.playUrl.trim(),
           adminUrl: form.adminUrl.trim(),
           sortOrder: form.sortOrder.trim() ? Number(form.sortOrder) : undefined,
+          screenshots: form.screenshots,
           isFeatured: form.isFeatured,
           isActive: form.isActive,
         });
@@ -181,6 +185,12 @@ export function EditGameModal({
           </div>
         </div>
       </div>
+
+      <ScreenshotsField
+        value={form.screenshots}
+        onChange={(next) => set('screenshots', next)}
+        error={fieldErrors.screenshots}
+      />
 
       <TextField
         name="description"

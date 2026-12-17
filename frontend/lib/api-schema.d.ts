@@ -3093,6 +3093,7 @@ export interface components {
       category: string | null;
       description: string | null;
       imageUrl: string | null;
+      screenshots: string[];
       playUrl: string | null;
       /** @description Masters only; null for other staff. */
       adminUrl: string | null;
@@ -3117,6 +3118,8 @@ export interface components {
       category?: string;
       description?: string;
       imageUrl?: string;
+      /** @description Screenshots shown under the game in the players’ list, in order. */
+      screenshots?: string[];
       /** @description Where players go to play or download it. Empty clears it. */
       playUrl?: string | null;
       /** @description The operator's back office for the game. Masters only. Empty clears it. */
@@ -3132,6 +3135,8 @@ export interface components {
       category?: string;
       description?: string;
       imageUrl?: string;
+      /** @description Screenshots shown under the game in the players’ list, in order. */
+      screenshots?: string[];
       /** @description Where players go to play or download it. Empty clears it. */
       playUrl?: string | null;
       /** @description The operator's back office for the game. Masters only. Empty clears it. */
@@ -3150,6 +3155,7 @@ export interface components {
       category: string | null;
       description: string | null;
       imageUrl: string | null;
+      screenshots: string[];
       playUrl: string | null;
       isFeatured: boolean;
     };

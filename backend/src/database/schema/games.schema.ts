@@ -31,6 +31,11 @@ export const games = pgTable(
     category: varchar('category', { length: 80 }),
     description: text('description'),
     imageUrl: varchar('image_url', { length: 2000 }),
+    /** Screenshots shown under the game in the players' list, in order. */
+    screenshots: text('screenshots')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
     /** Where players go to play or download it. Shown in the player app. */
     playUrl: varchar('play_url', { length: 2000 }),
     /** The operator's own back office for the game. Masters only; never sent to players. */

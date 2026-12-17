@@ -1,5 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
+  ArrayMaxSize,
+  IsArray,
   IsString,
   IsOptional,
   IsBoolean,
@@ -86,6 +88,18 @@ export class CreateGameDto {
   imageUrl?: string;
 
   @ApiPropertyOptional({
+    type: [String],
+    maxItems: 6,
+    description: 'Screenshots shown under the game in the players’ list, in order.',
+  })
+  @IsArray()
+  @ArrayMaxSize(6)
+  @IsString({ each: true })
+  @MaxLength(2000, { each: true })
+  @IsOptional()
+  screenshots?: string[];
+
+  @ApiPropertyOptional({
     type: String,
     nullable: true,
     maxLength: 2000,
@@ -157,6 +171,18 @@ export class UpdateGameDto {
   @MaxLength(2000)
   @IsOptional()
   imageUrl?: string;
+
+  @ApiPropertyOptional({
+    type: [String],
+    maxItems: 6,
+    description: 'Screenshots shown under the game in the players’ list, in order.',
+  })
+  @IsArray()
+  @ArrayMaxSize(6)
+  @IsString({ each: true })
+  @MaxLength(2000, { each: true })
+  @IsOptional()
+  screenshots?: string[];
 
   @ApiPropertyOptional({
     type: String,
@@ -251,6 +277,9 @@ export class GameResponseDto {
   @ApiProperty({ type: String, nullable: true })
   imageUrl!: string | null;
 
+  @ApiProperty({ type: [String] })
+  screenshots!: string[];
+
   @ApiProperty({ type: String, nullable: true })
   playUrl!: string | null;
 
@@ -286,6 +315,9 @@ export class PlayerGameDto {
 
   @ApiProperty({ type: String, nullable: true })
   imageUrl!: string | null;
+
+  @ApiProperty({ type: [String] })
+  screenshots!: string[];
 
   @ApiProperty({ type: String, nullable: true })
   playUrl!: string | null;

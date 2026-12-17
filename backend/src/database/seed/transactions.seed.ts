@@ -21,6 +21,20 @@ const FEATURED = new Set([
   'VEGASSWEEPS',
 ]);
 
+/** Bundled screenshots per game, in public/brand/games/shots. */
+const SHOT_COUNTS: Record<string, number> = {
+  MILKYWAY: 2,
+  ORIONSTAR: 2,
+  JUWA: 3,
+  FIREKIRIN: 3,
+  VBLINK: 3,
+  GAMEVAULT: 3,
+  BLUEDRAGON: 3,
+  VEGASSWEEPS: 3,
+  MRALLINONE: 2,
+  VEGASROLL: 2,
+};
+
 const GAMES = [
   { code: 'MILKYWAY', name: 'Milkyway', playUrl: 'https://share.google/pQkfldK4tLF9mLnIv' },
   { code: 'ORIONSTAR', name: 'Orionstar', playUrl: null },
@@ -42,6 +56,10 @@ const GAMES = [
 ].map((game, index) => ({
   adminUrl: null as string | null,
   isFeatured: FEATURED.has(game.code),
+  screenshots: Array.from(
+    { length: SHOT_COUNTS[game.code] ?? 0 },
+    (_, i) => `/brand/games/shots/${game.code.toLowerCase()}-${i + 1}.webp`,
+  ),
   ...game,
   category: SWEEPS,
   description: null as string | null,
@@ -135,6 +153,13 @@ export async function seedGamesAndTransactions(
       .where(and(eq(games.code, game.code), isNull(games.deletedAt)))
       .returning({ id: games.id });
     if (updated.length === 0) await db.insert(games).values(game);
+    // Screenshots the master already set are left alone.
+    else if (game.screenshots.length > 0) {
+      await db
+        .update(games)
+        .set({ screenshots: game.screenshots })
+        .where(and(eq(games.id, updated[0].id), sql`cardinality(${games.screenshots}) = 0`));
+    }
   }
   const allGames = await db.select().from(games);
 
